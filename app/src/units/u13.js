@@ -12,7 +12,7 @@ const g=(title,explanation,examples,q,options,answer,why)=>({kind:'grammar',titl
 const c=(title,place,body,q,options,answer,why)=>({kind:'culture',title,place,body,src:general,quiz:{q,options,answer,why},say:body,status:'general'});
 const q=(title,scene,prompt,options,answer)=>({kind:'scenario',title,scene,q:prompt,options:options.map(([text,why])=>({text,why})),answer,transfer:true,say:'Use what you practiced in class to choose the response that fits.',src:general,status:'general'});
 const lesson=(n,title,scene,mission,dialogue,items)=>({id:`u13l${n}`,title,scene,mission,dialogue,items:items.map((item,i)=>({id:`u13-${n}-${i+1}`,...item}))});
-const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people',lessons:[
+const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages',lessons:[
 
 // Class 1 · Nov 16, 2026 · trial lesson: self-introduction, word order, wa and desu.
 lesson(1,'Class 1 · Watashi wa Ion desu','Your first class with Risa (Nov 16). She asks you to introduce yourself in Japanese.','Say out loud: Watashi wa Ion desu. Girisha-jin desu. Dōzo yoroshiku onegaishimasu. Repeat it until you can say it without looking.',[
@@ -119,6 +119,52 @@ q('Who is at the table?','At a family dinner in Osaka, the host asks: 何人い�
 ['二人います。 (Futari imasu.)','Two people is futari, and people take imasu.'],
 ['二人あります。 (Futari arimasu.)','Arimasu is for things. People take imasu.'],
 ['二つあります。 (Futatsu arimasu.)','Futatsu counts things, not people.']],0)
+]),
+
+// Class 3 extra practice · Nov 30, 2026 · numbers to 99, counting people, ages, building your own sentences.
+lesson(7,'Class 3 practice · Numbers, people and ages','Extra practice after class 3. Risa asks your age, and you build numbers up to 99.','Count out loud from 10 to 30 by twos: jū, jūni, jūyon … sanjū. Then say: nijū-has-sai desu, and the people counter from hitori to jū-nin.',[
+d('Risa',['おいくつですか。','おいくつですか。','Oikutsu desu ka.','How old are you? (polite)']),
+d('You',['二十八歳です。','にじゅうはっさいです。','Nijū-has-sai desu.','I am 28.']),
+d('Risa',['若いですね。','わかいですね。','Wakai desu ne.','You are young!'])],[
+w(['二十八','にじゅうはち','nijūhachi','28'],['82','18','38'],'Two tens (nijū) and eight (hachi): 28. The tens come first, like in English.'),
+w(['四人','よにん','yo-nin','four people'],['four things','the 4th','four years old'],'Four people is yo-nin, not yon-nin or shi-nin. People: hitori, futari, san-nin, yo-nin.'),
+w(['二十歳','はたち','hatachi','20 years old'],['20 people','the 20th of the month','20 minutes'],'Age 20 has its own word, hatachi. In Japan it is the age of adulthood celebrations.'),
+w(['歳','さい','sai','years old (age counter)'],['people (counter)','day of the month','month'],'Number + sai = an age. Nan-sai desu ka = how old are you?'),
+s(['私は二十八歳です。','わたしはにじゅうはっさいです。','Watashi wa nijū-has-sai desu.','I am 28 years old.'],[['私','watashi'],['は','wa'],['二十八歳','nijū-has-sai'],['です','desu']],[['二十八人','nijūhachi-nin']],'Age uses sai, not nin. Nin counts people.'),
+s(['子供が四人います。','こどもがよにんいます。','Kodomo ga yo-nin imasu.','I have four children.'],[['子供','kodomo'],['が','ga'],['四人','yo-nin'],['います','imasu']],[['あります','arimasu']],'Children are alive, so imasu. Four people is yo-nin.'),
+g('Numbers up to 99','Ten is jū. For 11 to 19 say jū + the digit: jūhachi = 18. For the tens say the digit + jū: nijū = 20, sanjū = 30. Then add the last digit: nijūhachi = 28. In bigger numbers 4 is usually yon and 7 is nana: yonjū (40), nanajū (70).',[['十八','じゅうはち','jūhachi','18'],['三十八','さんじゅうはち','sanjūhachi','38'],['四十五','よんじゅうご','yonjūgo','45'],['七十一','ななじゅういち','nanajūichi','71']],'How do you write 45?',['四十五 (yonjūgo)','五十四 (gojūyon)','四五 (yon go)'],'四十五 (yonjūgo)','Four tens (yonjū), then five (go).'),
+g('Ages: watch 1, 8, 10 and 20','An age is the number + sai, but some numbers change their sound: 1 is issai, 8 is hassai, 10 is jussai. The ones digit decides it, so 18 is jūhassai and 21 is nijūissai. 20 is special: hatachi.',[['一歳','いっさい','issai','one year old'],['十八歳','じゅうはっさい','jūhassai','18 years old'],['二十一歳','にじゅういっさい','nijūissai','21 years old'],['三十歳','さんじゅっさい','sanjussai','30 years old']],'How do you say "18 years old"?',['じゅうはっさい (jūhassai)','じゅうはちさい (jūhachisai)','じゅうはちにん (jūhachinin)'],'じゅうはっさい (jūhassai)','Eight + sai becomes hassai. Nin would count people.'),
+q('How many children?','A neighbor in Kyoto asks: 子供が何人いますか (kodomo ga nan-nin imasu ka — how many children do you have?). Imagine you have three.','What do you answer?',[
+['三人います。 (San-nin imasu.)','Three people is san-nin, and children take imasu.'],
+['三人あります。 (San-nin arimasu.)','Arimasu is for things. Children take imasu.'],
+['三歳です。 (San-sai desu.)','This gives an age, "three years old", not how many.']],0),
+q('Asking an age politely','An older colleague at an office in Tokyo mentions her birthday is next week. You want to ask how old she will be, politely.','Which question fits?',[
+['おいくつですか。 (Oikutsu desu ka.)','The polite way to ask an age, as Risa taught.'],
+['何歳？ (Nan-sai?)','Casual and blunt. Fine with a child or a close friend, not an older colleague.'],
+['何人ですか。 (Nan-nin desu ka.)','This asks how many people, not an age.']],0)
+]),
+
+lesson(8,'Class 3 practice · Build your own sentences','Extra practice after class 3. You put together who, when and where to talk about your days.','Say three sentences about your week: one with kinō (-mashita), one with kyō, one with ashita (-masu). Add "to" (with) to at least one.',[
+d('Risa',['昨日は何をしましたか。','きのうはなにをしましたか。','Kinō wa nani o shimashita ka.','What did you do yesterday?']),
+d('You',['友達と教会に行きました。','ともだちときょうかいにいきました。','Tomodachi to kyōkai ni ikimashita.','I went to church with a friend.']),
+d('Risa',['明日は何をしますか。','あしたはなにをしますか。','Ashita wa nani o shimasu ka.','What will you do tomorrow?']),
+d('You',['仕事をします。','しごとをします。','Shigoto o shimasu.','I will work.'])],[
+w(['友達','ともだち','tomodachi','friend'],['teacher','child','neighbor'],'Tomodachi = friend. Tomodachi to = with a friend.'),
+w(['と','と','to','with (a person)'],['from','to (a place)','also'],'After a person, と means "with": Risa-san to = with Risa. For "to a place" use に (ni).'),
+w(['います','います','imasu','there is / I have (people, animals)'],['there is / I have (things)','to come','to work'],'Imasu is for living things: kodomo ga imasu, neko ga imasu.'),
+w(['あります','あります','arimasu','there is / I have (things)'],['there is / I have (people, animals)','to go','to do'],'Arimasu is for things: bōrupen ga arimasu, hon ga arimasu.'),
+s(['昨日、リサさんと教会に行きました。','きのう、リサさんときょうかいにいきました。','Kinō, Risa-san to kyōkai ni ikimashita.','Yesterday I went to church with Risa.'],[['昨日','kinō'],['リサさん','Risa-san'],['と','to'],['教会','kyōkai'],['に','ni'],['行きました','ikimashita']],[['行きます','ikimasu']],'Yesterday is finished, so -mashita. Time first, then with whom, then where, then the verb.'),
+s(['明日、何をしますか。','あした、なにをしますか。','Ashita, nani o shimasu ka.','What will you do tomorrow?'],[['明日','ashita'],['何','nani'],['を','o'],['します','shimasu'],['か','ka']],[['しました','shimashita']],'Tomorrow has not happened yet, so -masu. Ka at the end makes the question.'),
+s(['誰と来ましたか。','だれときましたか。','Dare to kimashita ka.','Who did you come with?'],[['誰','dare'],['と','to'],['来ました','kimashita'],['か','ka']],[['から','kara']],'Dare to = with whom. Kara would mean "from".'),
+g('Time words pick the verb ending','The time word usually comes first, and it tells you which ending to use. Kinō (yesterday): -mashita or -masen deshita. Ashita (tomorrow): -masu or -masen. Kyō (today) can take either, depending on whether it already happened.',[['昨日、働きました。','きのう、はたらきました。','Kinō, hatarakimashita.','Yesterday I worked.'],['明日、働きます。','あした、はたらきます。','Ashita, hatarakimasu.','Tomorrow I will work.'],['昨日は仕事をしませんでした。','きのうはしごとをしませんでした。','Kinō wa shigoto o shimasen deshita.','Yesterday I did not work.']],'Complete: 明日、教会に＿ (ashita, kyōkai ni __, "Tomorrow I will go to church").',['行きます (ikimasu)','行きました (ikimashita)','行きませんでした (ikimasen deshita)'],'行きます (ikimasu)','Tomorrow is the future, so the -masu form.'),
+q('Did you work yesterday?','A classmate asks: 昨日、仕事をしましたか (kinō, shigoto o shimashita ka — did you work yesterday?). You took the day off.','Which answer is right?',[
+['いいえ、しませんでした。 (Iie, shimasen deshita.)','No, I did not: the past negative fits a question about yesterday.'],
+['いいえ、しません。 (Iie, shimasen.)','This means you do not or will not work. It does not describe yesterday.'],
+['はい、しました。 (Hai, shimashita.)','This says yes, you worked, but you took the day off.']],0),
+q('Looking for a pen','At a shop in Tokyo you want to ask if they have ballpoint pens.','What do you ask?',[
+['ボールペンがありますか。 (Bōrupen ga arimasu ka.)','A pen is a thing, so arimasu, and ka makes it a question.'],
+['ボールペンがいますか。 (Bōrupen ga imasu ka.)','Imasu is for people and animals, not pens.'],
+['ボールペンさんですか。 (Bōrupen-san desu ka.)','San is a title for people. This asks "Are you Mr. Ballpoint Pen?"']],0)
 ])],assessment:[
 {id:'u13-check-1',...q('Meeting Risa again','Your next class starts. Risa says こんにちは (konnichiwa — hello) and asks you to introduce yourself again, briefly.','Which introduction is best?',[
 ['私はイオンです。ギリシャ人です。誕生日は十二月三十日です。 (Watashi wa Ion desu. Girisha-jin desu. Tanjōbi wa jūni-gatsu sanjū-nichi desu.)','Watashi wa once, then short sentences, each ending in desu.'],
