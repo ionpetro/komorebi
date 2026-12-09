@@ -12,7 +12,7 @@ const g=(title,explanation,examples,q,options,answer,why)=>({kind:'grammar',titl
 const c=(title,place,body,q,options,answer,why)=>({kind:'culture',title,place,body,src:general,quiz:{q,options,answer,why},say:body,status:'general'});
 const q=(title,scene,prompt,options,answer)=>({kind:'scenario',title,scene,q:prompt,options:options.map(([text,why])=>({text,why})),answer,transfer:true,say:'Use what you practiced in class to choose the response that fits.',src:general,status:'general'});
 const lesson=(n,title,scene,mission,dialogue,items)=>({id:`u13l${n}`,title,scene,mission,dialogue,items:items.map((item,i)=>({id:`u13-${n}-${i+1}`,...item}))});
-const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages',lessons:[
+const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages · jobs and school · weekends',lessons:[
 
 // Class 1 · Nov 16, 2026 · trial lesson: self-introduction, word order, wa and desu.
 lesson(1,'Class 1 · Watashi wa Ion desu','Your first class with Risa (Nov 16). She asks you to introduce yourself in Japanese.','Say out loud: Watashi wa Ion desu. Girisha-jin desu. Dōzo yoroshiku onegaishimasu. Repeat it until you can say it without looking.',[
@@ -165,6 +165,25 @@ q('Looking for a pen','At a shop in Tokyo you want to ask if they have ballpoint
 ['ボールペンがありますか。 (Bōrupen ga arimasu ka.)','A pen is a thing, so arimasu, and ka makes it a question.'],
 ['ボールペンがいますか。 (Bōrupen ga imasu ka.)','Imasu is for people and animals, not pens.'],
 ['ボールペンさんですか。 (Bōrupen-san desu ka.)','San is a title for people. This asks "Are you Mr. Ballpoint Pen?"']],0)
+]),
+
+// Class 4 · Dec 9, 2026 · students and jobs, の (of), も (also), weekend plans, またね.
+lesson(9,'Class 4 · Students, games and weekends','Your fourth class with Risa (Dec 9), from Athens. She asks about your work, your hobbies and your weekend.','Say out loud: Tōkyō daigaku no gakusei desu. Jobu Mashīn no shain desu. Konshūmatsu nani o shimasu ka. Watashi mo gēmu o shimasu. Mata ne!',[
+d('Risa',['今週末何をしますか。','こんしゅうまつなにをしますか。','Konshūmatsu nani o shimasu ka.','What are you doing this weekend?']),
+d('You',['友達とゲームをします。','ともだちとゲームをします。','Tomodachi to gēmu o shimasu.','I am playing games with a friend.']),
+d('Risa',['私もゲームをします。','わたしもゲームをします。','Watashi mo gēmu o shimasu.','I play games too.']),
+d('You',['またね！','またね！','Mata ne!','See you soon!'])],[
+w(['生徒','せいと','seito','school pupil (up to high school)'],['university student','teacher','company employee'],'Seito is a pupil at school. At university you are a gakusei, and the teacher is sensei.'),
+w(['会社員','かいしゃいん','kaishain','company employee, office worker'],['university student','teacher','shop owner'],'Kaishain = a company worker in general. With a company name, say shain: Jobu Mashīn no shain.'),
+w(['週末','しゅうまつ','shūmatsu','weekend'],['this week','Sunday','next month'],'週 (shū, week) + 末 (matsu, end) = weekend. Add 今 (kon, this): konshūmatsu, this weekend.'),
+w(['またね','またね','mata ne','see you (casual goodbye)'],['good morning','thank you','nice to meet you'],'Mata ne = see you soon. Risa prefers it to sayōnara, which can sound like a long goodbye.'),
+s(['東京大学の学生です。','とうきょうだいがくのがくせいです。','Tōkyō daigaku no gakusei desu.','I am a student at Tokyo University.'],[['東京大学','Tōkyō daigaku'],['の','no'],['学生','gakusei'],['です','desu']],[['を','o']],'The group comes first, then の, then what you are in it: Tokyo University\'s student.'),
+g('の links, も adds','の (no) joins two nouns: the first one owns or contains the second. Tōkyō daigaku no gakusei = a student of Tokyo University. Nihongo no sensei = a Japanese teacher. も (mo) means "also" and replaces wa: watashi wa → watashi mo, "I too".',[['日本語の先生です。','にほんごのせんせいです。','Nihongo no sensei desu.','She is a Japanese teacher.'],['ジョブマシーンの社員です。','ジョブマシーンのしゃいんです。','Jobu Mashīn no shain desu.','I work for Job Machine.'],['私もゲームをします。','わたしもゲームをします。','Watashi mo gēmu o shimasu.','I play games too.']],'Risa says: 私はギリシャ料理が好きです (I like Greek food). You do too. Which fits?',['私もギリシャ料理が好きです。 (Watashi mo ...)','私はギリシャ料理が好きです。 (Watashi wa ...)','私のギリシャ料理が好きです。 (Watashi no ...)'],'私もギリシャ料理が好きです。 (Watashi mo ...)','も replaces は to say "me too". の would make it "my Greek food".'),
+c('A different word for each student','Class 4','Japanese picks the word for "student" by school level: 生徒 (seito) for pupils up to high school, 学生 (gakusei) for university students. For work, 会社員 (kaishain) says you are a company employee in general, while 社員 (shain) goes after the company\'s name: Sony no shain. People often say where they belong before what they do, so a name, then a school or company, then the role.','You work at Job Machine. How do you name your company and role?',['ジョブマシーンの社員です (Jobu Mashīn no shain desu)','ジョブマシーンの会社員です (Jobu Mashīn no kaishain desu)','ジョブマシーンの生徒です (Jobu Mashīn no seito desu)'],'ジョブマシーンの社員です (Jobu Mashīn no shain desu)','With a company name, shain. Kaishain is the general word, and seito is a school pupil.'),
+q('Me too!','At a game café in Akihabara, someone says: ゲームをします (gēmu o shimasu — I play games). You play too.','What do you say?',[
+['私もゲームをします。 (Watashi mo gēmu o shimasu.)','も means "also": I play games too.'],
+['私はゲームをしました。 (Watashi wa gēmu o shimashita.)','-mashita is the past: "I played games". It also misses the "too".'],
+['私のゲームをします。 (Watashi no gēmu o shimasu.)','の makes it "I play my game", not "I play too".']],0)
 ])],assessment:[
 {id:'u13-check-1',...q('Meeting Risa again','Your next class starts. Risa says こんにちは (konnichiwa — hello) and asks you to introduce yourself again, briefly.','Which introduction is best?',[
 ['私はイオンです。ギリシャ人です。誕生日は十二月三十日です。 (Watashi wa Ion desu. Girisha-jin desu. Tanjōbi wa jūni-gatsu sanjū-nichi desu.)','Watashi wa once, then short sentences, each ending in desu.'],
