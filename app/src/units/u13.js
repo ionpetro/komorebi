@@ -184,6 +184,52 @@ q('Me too!','At a game café in Akihabara, someone says: ゲームをします (
 ['私もゲームをします。 (Watashi mo gēmu o shimasu.)','も means "also": I play games too.'],
 ['私はゲームをしました。 (Watashi wa gēmu o shimashita.)','-mashita is the past: "I played games". It also misses the "too".'],
 ['私のゲームをします。 (Watashi no gēmu o shimasu.)','の makes it "I play my game", not "I play too".']],0)
+]),
+
+// Class 4 extra practice · Dec 13, 2026 · の (of), も (also / me neither), this and last weekend, likes, またね.
+lesson(10,'Class 4 practice · Who you are, with no and mo','Extra practice after class 4. Risa asks about your job, and you answer "me too" and "me neither".','Say out loud: Jobu Mashīn no shain desu. Watashi no namae wa Ion desu. Then answer "me neither" three times: Watashi mo shimasen. Watashi mo ikimasen. Watashi mo gakusei ja arimasen.',[
+d('Risa',['お仕事は何ですか。','おしごとはなんですか。','O-shigoto wa nan desu ka.','What is your job?']),
+d('You',['ジョブマシーンの社員です。','ジョブマシーンのしゃいんです。','Jobu Mashīn no shain desu.','I work for Job Machine.']),
+d('Risa',['私は日本語の先生です。','わたしはにほんごのせんせいです。','Watashi wa nihongo no sensei desu.','I am a Japanese teacher.'])],[
+w(['社員','しゃいん','shain','employee (of a named company)'],['university student','teacher','school pupil'],'Shain goes after a company name with の: Jobu Mashīn no shain. On its own, the general word is kaishain.'),
+w(['大学','だいがく','daigaku','university'],['company','church','restroom'],'Daigaku = university. Tōkyō daigaku no gakusei = a student at Tokyo University.'),
+w(['日本語','にほんご','nihongo','Japanese (the language)'],['Japanese person','Japan','Greek (the language)'],'日本 (Nihon, Japan) + 語 (go, language). A Japanese person is Nihon-jin.'),
+w(['私の','わたしの','watashi no','my'],['I too','with me','from me'],'Watashi + の = my. Watashi no namae = my name. Watashi mo would mean "I too".'),
+s(['私はジョブマシーンの社員です。','わたしはジョブマシーンのしゃいんです。','Watashi wa Jobu Mashīn no shain desu.','I work for Job Machine.'],[['私','watashi'],['は','wa'],['ジョブマシーン','Jobu Mashīn'],['の','no'],['社員','shain'],['です','desu']],[['を','o']],'The company first, then の, then your role in it.'),
+s(['リサさんは日本語の先生です。','リサさんはにほんごのせんせいです。','Risa-san wa nihongo no sensei desu.','Risa is a Japanese teacher.'],[['リサさん','Risa-san'],['は','wa'],['日本語','nihongo'],['の','no'],['先生','sensei'],['です','desu']],[['と','to']],'Nihongo no sensei: what she teaches, の, then who she is.'),
+g('の: the owner comes first','In A の B, B is the main thing and A says whose it is or what kind. 私の名前 (watashi no namae) = my name. 日本語の先生 (nihongo no sensei) = a teacher of Japanese. Swap them and the meaning swaps: 先生の日本語 (sensei no nihongo) = the teacher\'s Japanese.',[['私の名前はイオンです。','わたしのなまえはイオンです。','Watashi no namae wa Ion desu.','My name is Ion.'],['友達の仕事は何ですか。','ともだちのしごとはなんですか。','Tomodachi no shigoto wa nan desu ka.','What is your friend\'s job?'],['日本語の先生はリサさんです。','にほんごのせんせいはリサさんです。','Nihongo no sensei wa Risa-san desu.','My Japanese teacher is Risa.']],'How do you say "my friend"?',['私の友達 (watashi no tomodachi)','友達の私 (tomodachi no watashi)','私も友達 (watashi mo tomodachi)'],'私の友達 (watashi no tomodachi)','The owner (watashi) comes first, then の, then the friend. Swapped, it means "the friend\'s me".'),
+g('Me neither: mo with a negative','も also works with negative endings. Then it means "not ... either". If someone says 私はゲームをしません (I don\'t play games) and you don\'t either, say 私もしません (watashi mo shimasen): me neither. Keep the other person\'s ending: -masen with -masen, -mashita with -mashita, -masen deshita with -masen deshita.',[['私も行きません。','わたしもいきません。','Watashi mo ikimasen.','I am not going either.'],['私も行きました。','わたしもいきました。','Watashi mo ikimashita.','I went too.'],['私も学生じゃありません。','わたしもがくせいじゃありません。','Watashi mo gakusei ja arimasen.','I am not a student either.']],'Risa says: 昨日は働きませんでした (kinō wa hatarakimasen deshita, I didn\'t work yesterday). You didn\'t either. Which fits best?',['私も働きませんでした。 (Watashi mo hatarakimasen deshita.)','私も働きました。 (Watashi mo hatarakimashita.)','私は働きませんでした。 (Watashi wa hatarakimasen deshita.)'],'私も働きませんでした。 (Watashi mo hatarakimasen deshita.)','Mo + the same past negative = "I didn\'t either". With wa you just state it, without the "either"; -mashita would mean you did work.'),
+q('What do you do?','At a meetup in Shibuya, someone asks: お仕事は何ですか (o-shigoto wa nan desu ka — what is your job?). You work at Job Machine.','What do you say?',[
+['社員のジョブマシーンです。 (Shain no Jobu Mashīn desu.)','The order is flipped: it sounds like "I am the employees\' Job Machine".'],
+['ジョブマシーンの社員です。 (Jobu Mashīn no shain desu.)','Company, の, then shain: I work for Job Machine.'],
+['ジョブマシーンの生徒です。 (Jobu Mashīn no seito desu.)','Seito is a school pupil, not an employee.']],1),
+q('Me neither','A classmate says: 週末は仕事をしません (shūmatsu wa shigoto o shimasen — I don\'t work on weekends). You don\'t either.','What do you say?',[
+['私もしません。 (Watashi mo shimasen.)','Mo + the negative = me neither.'],
+['私もします。 (Watashi mo shimasu.)','This says you work on weekends too, the opposite.'],
+['私のしません。 (Watashi no shimasen.)','の joins two nouns; it cannot go before a verb like this.']],0)
+]),
+
+lesson(11,'Class 4 practice · This weekend, last weekend','Extra practice after class 4. Risa asks what you did last weekend and what you will do this one.','Say out loud: Senshūmatsu, tomodachi to gēmu o shimashita. Konshūmatsu, kyōkai ni ikimasu. Gēmu ga suki desu. Then end like Risa: Mata ne!',[
+d('Risa',['先週末は何をしましたか。','せんしゅうまつはなにをしましたか。','Senshūmatsu wa nani o shimashita ka.','What did you do last weekend?']),
+d('You',['友達とゲームをしました。','ともだちとゲームをしました。','Tomodachi to gēmu o shimashita.','I played games with a friend.']),
+d('Risa',['今週末は？','こんしゅうまつは？','Konshūmatsu wa?','And this weekend?']),
+d('You',['教会に行きます。','きょうかいにいきます。','Kyōkai ni ikimasu.','I am going to church.'])],[
+w(['今週末','こんしゅうまつ','konshūmatsu','this weekend'],['last weekend','this week','tomorrow'],'今 (kon, this) + 週末 (shūmatsu, weekend). Usually still ahead, so -masu.'),
+w(['先週末','せんしゅうまつ','senshūmatsu','last weekend'],['this weekend','next weekend','yesterday'],'先 (sen, previous) + 週末. It is over, so -mashita.'),
+w(['ゲーム','ゲーム','gēmu','game(s)'],['church','barbecue','work'],'From English "game". Gēmu o shimasu = I play games (literally "do games").'),
+w(['好き','すき','suki','liked (X ga suki desu = I like X)'],['want','play','know'],'X ga suki desu = I like X. The thing you like takes が (ga), not を (o).'),
+s(['今週末、友達とゲームをします。','こんしゅうまつ、ともだちとゲームをします。','Konshūmatsu, tomodachi to gēmu o shimasu.','This weekend I am playing games with a friend.'],[['今週末','konshūmatsu'],['友達','tomodachi'],['と','to'],['ゲーム','gēmu'],['を','o'],['します','shimasu']],[['しました','shimashita']],'This weekend is ahead, so -masu. Time, with whom, what, then the verb.'),
+s(['先週末は何をしましたか。','せんしゅうまつはなにをしましたか。','Senshūmatsu wa nani o shimashita ka.','What did you do last weekend?'],[['先週末','senshūmatsu'],['は','wa'],['何','nani'],['を','o'],['しました','shimashita'],['か','ka']],[['します','shimasu']],'Last weekend is over, so -mashita. Ka at the end makes the question.'),
+g('This weekend or last weekend?','今週末 (konshūmatsu, this weekend) is usually still ahead, so -masu. 先週末 (senshūmatsu, last weekend) is over, so -mashita. Same rule as kinō and ashita in class 3: the time word comes first and picks the ending.',[['今週末、教会に行きます。','こんしゅうまつ、きょうかいにいきます。','Konshūmatsu, kyōkai ni ikimasu.','This weekend I am going to church.'],['先週末、バーベキューをしました。','せんしゅうまつ、バーベキューをしました。','Senshūmatsu, bābekyū o shimashita.','Last weekend I had a barbecue.'],['先週末は働きませんでした。','せんしゅうまつははたらきませんでした。','Senshūmatsu wa hatarakimasen deshita.','I did not work last weekend.']],'Complete: 先週末、友達とゲームを＿ (senshūmatsu, tomodachi to gēmu o __, "Last weekend I played games with a friend").',['します (shimasu)','しました (shimashita)','しません (shimasen)'],'しました (shimashita)','Last weekend is over, so the past -mashita.'),
+g('Likes take ga','To say you like something: X が好きです (X ga suki desu). Suki is not a verb like shimasu, so the thing you like takes が, not を. Ask with ka: ゲームが好きですか. Say "me too" with mo: 私も好きです.',[['ゲームが好きです。','ゲームがすきです。','Gēmu ga suki desu.','I like games.'],['日本語が好きですか。','にほんごがすきですか。','Nihongo ga suki desu ka.','Do you like Japanese?'],['私も好きです。','わたしもすきです。','Watashi mo suki desu.','I like it too.']],'Fill in: ゲーム＿好きです (gēmu __ suki desu, "I like games").',['を (o)','の (no)','が (ga)'],'が (ga)','Suki takes が. を is for the object of a verb like shimasu, and の would make "the game\'s like".'),
+q('Friday at the office','It is Friday. A coworker asks: 今週末何をしますか (konshūmatsu nani o shimasu ka — what are you doing this weekend?). You plan to play games with a friend.','What do you say?',[
+['友達とゲームをしました。 (Tomodachi to gēmu o shimashita.)','-mashita is the past, "I played". The weekend has not happened yet.'],
+['友達のゲームをします。 (Tomodachi no gēmu o shimasu.)','の makes it "I play my friend\'s game", not "with my friend".'],
+['友達とゲームをします。 (Tomodachi to gēmu o shimasu.)','The weekend is ahead, so -masu, and と means with.']],2),
+q('End of class','Class with Risa is over. She waves goodbye, and you will see her again next week.','What do you say?',[
+['どうぞよろしくお願いします。 (Dōzo yoroshiku onegaishimasu.)','You say this when you first meet or start working together, not as a goodbye.'],
+['またね！ (Mata ne!)','A warm "see you soon" for someone you will see again, the goodbye Risa uses.'],
+['こんにちは。 (Konnichiwa.)','This is hello, not goodbye.']],1)
 ])],assessment:[
 {id:'u13-check-1',...q('Meeting Risa again','Your next class starts. Risa says こんにちは (konnichiwa — hello) and asks you to introduce yourself again, briefly.','Which introduction is best?',[
 ['私はイオンです。ギリシャ人です。誕生日は十二月三十日です。 (Watashi wa Ion desu. Girisha-jin desu. Tanjōbi wa jūni-gatsu sanjū-nichi desu.)','Watashi wa once, then short sentences, each ending in desu.'],
