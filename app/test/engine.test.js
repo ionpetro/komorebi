@@ -51,3 +51,11 @@ test('kana introduces unknown symbols and reviews known symbols with distinct ch
 test('kana early practice cannot postpone a due date',()=>{
   const s=E.freshState();Kana.grade(s,'kana-hiragana-vowels-0',true,'2026-11-01');Kana.grade(s,'kana-hiragana-vowels-0',true,'2026-11-02');const due=s.kanaProgress['kana-hiragana-vowels-0'].due;Kana.grade(s,'kana-hiragana-vowels-0',true,'2026-11-03');assert.equal(s.kanaProgress['kana-hiragana-vowels-0'].due,due);
 });
+test('the word list separates learned, class and all entries without repeats',()=>{
+  const s=E.freshState();assert.deepEqual(E.vocabulary(ix,s,'learned'),{words:[],expressions:[]});
+  const all=E.vocabulary(ix,s,'all'),sentence=all.expressions[0],[right,wrong]=all.words;
+  E.grade(s,right.id,true,'2026-11-01');E.grade(s,wrong.id,false,'2026-11-01');E.grade(s,sentence.id,true,'2026-11-01');
+  assert.deepEqual(E.vocabulary(ix,s,'learned'),{words:[right],expressions:[sentence]});
+  for(const scope of ['classes','all']){const v=E.vocabulary(ix,s,scope),list=[...v.words,...v.expressions];assert.ok(v.words.length&&v.expressions.length);assert.equal(new Set(list.map(it=>E.norm(it.ja))).size,list.length);assert.ok(list.every(it=>!ix.assessmentItems.has(it.id)));}
+  assert.ok(E.vocabulary(ix,s,'classes').words.every(it=>ix.location.get(it.id).unit.id==='u13'));
+});

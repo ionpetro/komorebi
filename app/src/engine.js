@@ -120,6 +120,19 @@ const Engine = (() => {
   }
   function dueItems(s,today){return Object.entries(s.items).filter(([,v])=>v&&v.due<=today).sort((a,b)=>a[1].due.localeCompare(b[1].due)).map(([id])=>id);}
   function learned(ix,s){return Object.keys(s.items).filter(id=>ix.items.has(id)&&!ix.assessmentItems.has(id)&&quizzable(ix.items.get(id)));}
+  // The Words screen. 'learned' = answered correctly at least once; 'classes' = the live tutor lessons (u13); 'all' = the whole course.
+  // Entries repeated across lessons and exams appear once, at their first place in the list.
+  function vocabulary(ix,s,scope='all'){
+    const seen=new Set(),words=[],expressions=[];
+    for(const it of ix.items.values()){
+      if(!['word','character','sentence'].includes(it.kind)||ix.assessmentItems.has(it.id))continue;
+      if(scope==='learned'&&!(s.items[it.id]?.right>0))continue;
+      if(scope==='classes'&&ix.location.get(it.id).unit.id!=='u13')continue;
+      const key=norm(it.ja);if(seen.has(key))continue;seen.add(key);
+      (it.kind==='sentence'?expressions:words).push(it);
+    }
+    return {words,expressions};
+  }
   function fallback(ix){const first=ix.lessons[0];return first?(first.items||[]).filter(quizzable).map(x=>x.id):[];}
   function pool(ix,s,today,dueOnly=false){const ids=dueOnly?dueItems(s,today).filter(id=>ix.items.has(id)&&!ix.assessmentItems.has(id)&&quizzable(ix.items.get(id))):learned(ix,s);return ids.length?ids:(dueOnly?[]:fallback(ix));}
   function fromIds(ix,ids,seed,mode,limit){const r=rng(seed);return shuffle(ids,r).slice(0,limit).map(id=>question(ix.items.get(id),r,mode)).filter(Boolean);}
@@ -148,6 +161,6 @@ const Engine = (() => {
   function recordLesson(ix,s,lessonId,today,perfect=false){s.done[lessonId]={at:today,perfect:!!perfect};touchStreak(s,today);addXp(s,today,10);return awardBadges(ix,s,today);}
   function recordPractice(ix,s,today,xp=5){touchStreak(s,today);addXp(s,today,xp);return awardBadges(ix,s,today);}
   function recordAssessment(ix,s,unitId,today,score,total){s.assessments.push({unitId,at:today,score,total});s.assessments=s.assessments.slice(-100);return recordPractice(ix,s,today,Math.max(5,score*2));}
-  return {KINDS,INTERVALS,GOALS,RANKS,BADGES,dayKey,parseDay,addDays,daysBetween,weekKey,missedWeekdays,freshState,repairState,touchStreak,liveStreak,addXp,rankOf,indexCourse,norm,romajiKey,acceptsRomaji,rng,shuffle,uniqueOptions,question,teachable,quizzable,lessonSittings,buildLesson,learn,grade,dueItems,learned,pool,buildReview,buildDaily,buildSpeed,buildListening,buildAssessment,buildMatch,buildSort,recommended,progress,awardBadges,recordLesson,recordPractice,recordAssessment};
+  return {KINDS,INTERVALS,GOALS,RANKS,BADGES,dayKey,parseDay,addDays,daysBetween,weekKey,missedWeekdays,freshState,repairState,touchStreak,liveStreak,addXp,rankOf,indexCourse,norm,romajiKey,acceptsRomaji,rng,shuffle,uniqueOptions,question,teachable,quizzable,lessonSittings,buildLesson,learn,grade,dueItems,learned,vocabulary,pool,buildReview,buildDaily,buildSpeed,buildListening,buildAssessment,buildMatch,buildSort,recommended,progress,awardBadges,recordLesson,recordPractice,recordAssessment};
 })();
 if(typeof module!=='undefined')module.exports={Engine};
