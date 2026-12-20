@@ -13,10 +13,9 @@ const c=(title,place,body,q,options,answer,why)=>({kind:'culture',title,place,bo
 const cs=(title,place,body,src,q,options,answer,why)=>({kind:'culture',title,place,body,src,quiz:{q,options,answer,why},say:body,status:'sourced'});
 const q=(title,scene,prompt,options,answer)=>({kind:'scenario',title,scene,q:prompt,options:options.map(([text,why])=>({text,why})),answer,transfer:true,say:'Use what you practiced in class to choose the response that fits.',src:general,status:'general'});
 // Exam helpers. st: a sentence build asked first, with no teaching card before it.
-// pr: match Japanese to meaning (3–5 pairs). so: sort entries into two buckets (4–6 entries).
+// wt: a word asked first, with no teaching card before it.
 const st=(a,tiles,distractors,say)=>({...s(a,tiles,distractors,say),transfer:true});
-const pr=(title,pairs,say)=>({kind:'pairs',title,pairs:pairs.map(p),say,transfer:false,src:general,status:'general'});
-const so=(title,prompt,buckets,entries,say)=>({kind:'sort',title,q:prompt,buckets,entries:entries.map(([text,bucket,why])=>({text,bucket,why})),say,transfer:false,src:general,status:'general'});
+const wt=(a,distractors,say)=>({...w(a,distractors,say),transfer:true});
 const lesson=(n,title,scene,mission,dialogue,items)=>({id:`u13l${n}`,title,scene,mission,dialogue,items:items.map((item,i)=>({id:`u13-${n}-${i+1}`,...item}))});
 const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages · jobs and school · weekends · year-end holidays · scripts and history · festivals · fish · revision exams · levelled exams 1–4',lessons:[
 
@@ -453,9 +452,12 @@ q('Ordering sardines','At a sushi counter you want sardines.','What do you say?'
 lesson(19,'Exam · Level 1: Warm-up','Levelled exam, level 1 of 4. Everything from classes 1 to 5, mixed together. Matching and recall to warm up.','Without looking: say the four question words (nani, doko, itsu, dare), then kinō, kyō, ashita, and your birthday.',[
 d('Risa',['もう一度テストです。','もういちどテストです。','Mō ichido tesuto desu.','Another test.']),
 d('You',['はい、がんばります。','はい、がんばります。','Hai, ganbarimasu.','Yes, I\'ll do my best.'])],[
-pr('Match the set phrases',[['はじめまして','はじめまして','hajimemashite','Nice to meet you (first meeting)'],['どうぞよろしくお願いします','どうぞよろしくおねがいします','dōzo yoroshiku onegaishimasu','Please treat me well (end of an introduction)'],['またね','またね','mata ne','See you soon'],['いいですね','いいですね','ii desu ne','That\'s nice'],['そうですか','そうですか','sō desu ka','Oh, I see']],'Five phrases from your classes. Match each one to when you would say it.'),
-pr('Match the question words',[['何','なに','nani','what'],['どこ','どこ','doko','where'],['いつ','いつ','itsu','when'],['誰','だれ','dare','who']],'The four question words. Each one slots into the same frame: ... wa ___ desu ka.'),
-pr('Match the time words',[['昨日','きのう','kinō','yesterday'],['今日','きょう','kyō','today'],['明日','あした','ashita','tomorrow'],['先週末','せんしゅうまつ','senshūmatsu','last weekend'],['今週末','こんしゅうまつ','konshūmatsu','this weekend']],'Time words come first in the sentence and choose the verb ending.'),
+q('The right phrase','Risa introduces you to her friend. You are meeting him for the first time.','What do you say first?',[
+['またね。 (Mata ne.)','That is "see you soon", a goodbye.'],
+['はじめまして。 (Hajimemashite.)','Said at a first meeting: nice to meet you.'],
+['そうですか。 (Sō desu ka.)','"Oh, I see": a reaction, not a greeting.']],1),
+wt(['いつ','いつ','itsu','when'],['where','who','what'],'Itsu = when. Doko = where, dare = who, nani = what.'),
+wt(['先週末','せんしゅうまつ','senshūmatsu','last weekend'],['this weekend','yesterday','tomorrow'],'先 (sen, previous) + 週末 (shūmatsu, weekend). This weekend is konshūmatsu.'),
 q('Your birthday','A new coworker asks: お誕生日はいつですか (o-tanjōbi wa itsu desu ka — when is your birthday?).','Which answer is right?',[
 ['十二月三十日です。 (Jūni-gatsu sanjū-nichi desu.)','Month, then day (nichi), then desu.'],
 ['三十日十二月です。 (Sanjū-nichi jūni-gatsu desu.)','The month comes before the day.'],
@@ -490,19 +492,14 @@ q('How are you?','Risa starts class: お元気ですか (o-genki desu ka — how
 lesson(20,'Exam · Level 2: Particles and endings','Levelled exam, level 2 of 4. The small words and the verb endings. This time sentence builds come first, with no hint card before them.','Without looking: say one sentence each with に, で, と, から and も. Then say aimasu in all four endings.',[
 d('Risa',['今日は助詞のテストです。','きょうはじょしのテストです。','Kyō wa joshi no tesuto desu.','Today is a particle test.']),
 d('You',['はい、がんばります。','はい、がんばります。','Hai, ganbarimasu.','Yes, I\'ll do my best.'])],[
-so('Imasu or arimasu?','Which verb goes with each one?',['います (imasu)','あります (arimasu)'],[
-['猫 (neko, cat)','います (imasu)','A cat is alive: imasu.'],
-['本 (hon, book)','あります (arimasu)','A book is a thing: arimasu.'],
-['子供 (kodomo, child)','います (imasu)','Children are people: imasu.'],
-['ボールペン (bōrupen, ballpoint pen)','あります (arimasu)','A pen is a thing: arimasu.'],
-['友達 (tomodachi, friend)','います (imasu)','A friend is a person: imasu.'],
-['お手洗い (o-tearai, restroom)','あります (arimasu)','A restroom is a place, not a living thing: arimasu.']],'Imasu for people and animals, arimasu for things and places.'),
-so('Past or future?','Today is Friday, Dec 20. Which ending goes with each time word?',['-ました (-mashita)','-ます (-masu)'],[
-['昨日 (kinō, yesterday)','-ました (-mashita)','Yesterday is over.'],
-['明日 (ashita, tomorrow)','-ます (-masu)','Tomorrow is ahead.'],
-['先週末 (senshūmatsu, last weekend)','-ました (-mashita)','Last weekend is over.'],
-['今週末 (konshūmatsu, this weekend)','-ます (-masu)','On a Friday, this weekend is still ahead.'],
-['三十一日 (sanjūichi-nichi, the 31st)','-ます (-masu)','On Dec 20, the 31st is still ahead.']],'The time word comes first and picks the ending.'),
+q('Imasu or arimasu?','You describe your flat: there is a cat, a book, and a friend staying with you.','Which has the right verbs?',[
+['猫と本があります。友達がいます。 (Neko to hon ga arimasu. Tomodachi ga imasu.)','A cat is alive, so it takes imasu, not arimasu.'],
+['猫と友達がいます。本があります。 (Neko to tomodachi ga imasu. Hon ga arimasu.)','Cat and friend are alive: imasu. The book is a thing: arimasu.'],
+['猫がいます。本と友達があります。 (Neko ga imasu. Hon to tomodachi ga arimasu.)','A friend is a person, so imasu.']],1),
+q('Past or future?','Today is Friday, Dec 20.','Which sentence is correct?',[
+['先週末、教会に行きます。 (Senshūmatsu, kyōkai ni ikimasu.)','Last weekend is over, so it needs -mashita.'],
+['三十一日に家族に会いました。 (Sanjūichi-nichi ni kazoku ni aimashita.)','On Dec 20 the 31st is still ahead, so it needs -masu.'],
+['昨日、友達に会いました。 (Kinō, tomodachi ni aimashita.)','Yesterday is over: -mashita.']],2),
 q('Two particles at once','You met a friend in Tokyo last weekend.','Fill in: 東京＿友達＿会いました (Tōkyō __ tomodachi __ aimashita).',[
 ['で … に (de … ni)','で for where it happened, に for the person you meet.'],
 ['に … を (ni … o)','Aimasu does not take を for the person.'],
@@ -542,8 +539,11 @@ q('Asking about likes','You want to ask a new friend if they like fish.','What d
 lesson(21,'Exam · Level 3: Read it without romaji','Levelled exam, level 3 of 4. The answers are in Japanese script only; the romaji appears after you answer. Some questions ask you to find the mistake.','Read these out loud without romaji: きのう、ともだちと ゲームを しました。こんしゅうまつ、りょうしんの うちに いきます。',[
 d('Risa',['ローマ字なしで読んでください。','ローマじなしでよんでください。','Rōmaji nashi de yonde kudasai.','Please read it without romaji.']),
 d('You',['はい、がんばります。','はい、がんばります。','Hai, ganbarimasu.','Yes, I\'ll do my best.'])],[
-pr('Read the kanji: people',[['先生','せんせい','sensei','teacher'],['学生','がくせい','gakusei','university student'],['家族','かぞく','kazoku','family'],['両親','りょうしん','ryōshin','parents'],['友達','ともだち','tomodachi','friend']],'Five people words, in kanji. Match each to its meaning.'),
-pr('Read the counters',[['一人','ひとり','hitori','one person'],['二人','ふたり','futari','two people'],['四人','よにん','yo-nin','four people'],['二十歳','はたち','hatachi','20 years old'],['三日','みっか','mikka','the 3rd (of the month)']],'All five have special readings. That is why they are on the test.'),
+wt(['両親','りょうしん','ryōshin','parents'],['family','friends','teacher'],'両 (ryō, both) + 親 (shin, parent). Family is 家族 (kazoku).'),
+q('Read the counter','You see 四人 on a restaurant waiting list.','How is it read?',[
+['よんにん','Yon-nin: wrong. Four people has a special reading.'],
+['しにん','Shi-nin: wrong, and best avoided: shi can sound like "death".'],
+['よにん','Yo-nin: four people.']],2),
 q('What do you do?','At a meetup, someone asks: おしごとは なんですか。 You work at Job Machine.','Which answer is right?',[
 ['ジョブマシーンの しゃいんです。','Jobu Mashīn no shain desu: company, の, then shain.'],
 ['ジョブマシーンの せいとです。','Jobu Mashīn no seito desu: seito is a school pupil.'],
