@@ -23,7 +23,7 @@ const Engine = (() => {
   function daysBetween(a,b) { return Math.round((parseDay(b)-parseDay(a))/86400000); }
   function weekKey(k) { const d=parseDay(k); d.setDate(d.getDate()-((d.getDay()+6)%7)); return dayKey(d); }
   function missedWeekdays(a,b) { let n=0; for(let k=addDays(a,1); k<b; k=addDays(k,1)) { const d=parseDay(k).getDay(); if(d!==0&&d!==6)n++; } return n; }
-  function freshState() { return {v:2,app:'komorebi',onboarded:false,name:'',goal:10,theme:'auto',voice:'',slow:false,xp:0,days:{},streak:0,bestStreak:0,lastDay:null,freezes:1,freezeWeek:null,done:{},sittings:{},kanaProgress:{},showRomaji:true,showKana:true,items:{},mistakes:{},daily:{},speedBest:0,reviewSessions:0,revisits:{},assessments:[],assessmentSeen:{},badges:{},answered:0,correct:0,updatedAt:0}; }
+  function freshState() { return {v:2,app:'komorebi',onboarded:false,name:'',goal:10,theme:'auto',voice:'',slow:false,xp:0,days:{},streak:0,bestStreak:0,lastDay:null,freezes:1,freezeWeek:null,done:{},sittings:{},kanaProgress:{},showRomaji:true,showKana:true,items:{},mistakes:{},daily:{},speedBest:0,reviewSessions:0,revisits:{},assessments:[],assessmentSeen:{},badges:{},answered:0,correct:0,log:[],updatedAt:0}; }
   function repairState(raw) {
     const s=freshState(); if(!raw||typeof raw!=='object'||Array.isArray(raw))return s;
     const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -46,12 +46,13 @@ const Engine = (() => {
     for(const key of ['sittings','revisits'])for(const [id,n]of entries(raw[key]))if(Number.isInteger(n)&&n>=0&&n<=20)s[key][id]=n;
     for(const [id,n]of entries(raw.mistakes))if(Number.isFinite(Number(n))&&Number(n)>0)s.mistakes[id]=number(n);
     for(const key of ['items','kanaProgress'])for(const [id,card]of entries(raw[key])){
-      if(object(card)&&Number.isInteger(card.box)&&card.box>=1&&card.box<=6&&validDay(card.due))s[key][id]={box:card.box,due:card.due,right:number(card.right),wrong:number(card.wrong)};
+      if(object(card)&&Number.isInteger(card.box)&&card.box>=1&&card.box<=6&&validDay(card.due))s[key][id]={box:card.box,due:card.due,right:number(card.right),wrong:number(card.wrong),...(card.run?{run:number(card.run,99)}:{})};
     }
     for(const [day,result]of entries(raw.daily))if(validDay(day)&&object(result)&&Number.isInteger(result.total)&&result.total>0&&Number.isFinite(Number(result.score)))s.daily[day]={score:number(result.score,result.total),total:result.total};
     for(const [id,day]of entries(raw.badges))if(validDay(day))s.badges[id]=day;
     for(const [id,day]of entries(raw.assessmentSeen))if(/^u(?:[1-9]|1[0-3])$/.test(id)&&validDay(day))s.assessmentSeen[id]=day;
     if(Array.isArray(raw.assessments))s.assessments=raw.assessments.filter(a=>object(a)&&/^u(?:[1-9]|1[0-3])$/.test(a.unitId)&&validDay(a.at)&&Number.isInteger(a.total)&&a.total>0&&Number.isFinite(Number(a.score))).slice(-100).map(a=>({unitId:a.unitId,at:a.at,score:number(a.score,a.total),total:a.total}));
+    if(Array.isArray(raw.log))s.log=raw.log.filter(e=>object(e)&&typeof e.at==='string'&&typeof e.id==='string'&&typeof e.ok==='boolean').slice(-LOG_MAX).map(e=>({at:e.at.slice(0,30),id:e.id.slice(0,40),lesson:typeof e.lesson==='string'?e.lesson.slice(0,40):null,type:typeof e.type==='string'?e.type.slice(0,20):'',mode:typeof e.mode==='string'?e.mode.slice(0,20):'',ok:e.ok,picked:typeof e.picked==='string'?e.picked.slice(0,300):'',answer:typeof e.answer==='string'?e.answer.slice(0,300):'',ms:number(e.ms,36e5)}));
     return s;
   }
   function touchStreak(s,today) {
@@ -166,6 +167,51 @@ const Engine = (() => {
   function recordLesson(ix,s,lessonId,today,perfect=false){s.done[lessonId]={at:today,perfect:!!perfect};touchStreak(s,today);addXp(s,today,10);return awardBadges(ix,s,today);}
   function recordPractice(ix,s,today,xp=5){touchStreak(s,today);addXp(s,today,xp);return awardBadges(ix,s,today);}
   function recordAssessment(ix,s,unitId,today,score,total){s.assessments.push({unitId,at:today,score,total});s.assessments=s.assessments.slice(-100);return recordPractice(ix,s,today,Math.max(5,score*2));}
-  return {KINDS,INTERVALS,GOALS,RANKS,BADGES,dayKey,parseDay,addDays,daysBetween,weekKey,missedWeekdays,freshState,repairState,touchStreak,liveStreak,addXp,rankOf,indexCourse,norm,romajiKey,acceptsRomaji,rng,shuffle,uniqueOptions,question,teachable,quizzable,lessonSittings,buildLesson,learn,grade,dueItems,learned,vocabulary,pool,buildReview,buildDaily,buildSpeed,buildListening,buildAssessment,buildMatch,buildSort,recommended,progress,awardBadges,recordLesson,recordPractice,recordAssessment};
+
+  // ---- Answer log and weak spots -------------------------------------------------------------
+  // Every graded answer is kept on the device (never sent anywhere): what was picked, the right
+  // answer, and how long it took. weakSpots() turns it into "what you do not understand yet".
+  const LOG_MAX=3000;
+  function logAnswer(s,e){if(!Array.isArray(s.log))s.log=[];s.log.push({at:e.at||new Date().toISOString(),id:String(e.id),lesson:e.lesson||null,type:e.type||'',mode:e.mode||'',ok:!!e.ok,picked:String(e.picked??'').slice(0,300),answer:String(e.answer??'').slice(0,300),ms:Math.max(0,Math.round(Number(e.ms)||0))});if(s.log.length>LOG_MAX)s.log.splice(0,s.log.length-LOG_MAX);}
+  const PARTICLES=new Set(['wa','ga','o','wo','ni','de','to','kara','mo','no','ka','e','made','ne','yo']);
+  const ENDING=/(masu|mashita|masen|deshita|desu|arimasen|ja|dewa)$/;
+  const NUMBERISH=/^(ichi|ni|san|shi|yon|go|roku|shichi|nana|hachi|ku|kyu|kyū|ju|jū|hyaku|sen|man|\d+)|(gatsu|nichi|nin|sai|yobi|yōbi|tsuitachi|futsuka|mikka|yokka|itsuka|muika|nanoka|yoka|yōka|kokonoka|toka|tōka|hatsuka|hitori|futari|en)$/;
+  /** The romaji of an answer: the text in brackets if there is one, otherwise the text itself. */
+  function romajiOf(text){const m=String(text||'').match(/\(([^()]*[a-zāīūēō][^()]*)\)\s*$/i);return (m?m[1]:String(text||'')).toLowerCase();}
+  function words(text){return romajiOf(text).normalize('NFC').replace(/[^a-zāīūēō0-9'\- ]/g,' ').split(/[\s-]+/).filter(Boolean);}
+  /** Why a wrong pick was wrong: the words that differ between the pick and the answer, and what kind of rule they belong to. */
+  function confusion(picked,answer){
+    const a=words(picked),b=words(answer);if(!a.length||!b.length)return null;
+    const left=a.filter(x=>!b.includes(x)),right=b.filter(x=>!a.includes(x));const diff=[...left,...right];if(!diff.length)return {kind:'word order',picked:left.join(' '),answer:right.join(' ')};
+    const kind=diff.every(x=>PARTICLES.has(x))?'particles':diff.some(x=>ENDING.test(x))&&diff.every(x=>ENDING.test(x)||x==='deshita'||PARTICLES.has(x))?'verb endings':diff.every(x=>NUMBERISH.test(x)||PARTICLES.has(x))?'numbers and dates':'meaning';
+    return {kind,picked:left.join(' ')||'(nothing)',answer:right.join(' ')||'(nothing)'};
+  }
+  /** The skill an item practises, for the accuracy table. */
+  function skillOf(it){if(!it)return 'Other';if(it.kind==='speak')return 'Speaking';if(it.kind==='scenario')return 'Situations';if(it.kind==='sentence')return 'Building sentences';if(it.kind==='grammar')return 'Grammar rules';if(it.kind==='culture')return 'Culture';if(it.kind==='kana'||it.kind==='character')return 'Reading';return words(it.romaji).some(x=>NUMBERISH.test(x)&&!PARTICLES.has(x))?'Numbers and dates':'Vocabulary';}
+  /** What you do not understand yet: accuracy per skill (from every card's right/wrong counts), the
+   *  confusions behind wrong picks (from the answer log), the cards missed most, and slow answers. */
+  function weakSpots(ix,s,{since=null}={}){
+    const skills={};for(const [id,c]of Object.entries(s.items||{})){const it=ix.items.get(id);if(!it||ix.assessmentItems.has(id))continue;const k=skillOf(it);const x=skills[k]||(skills[k]={skill:k,right:0,wrong:0});x.right+=c.right||0;x.wrong+=c.wrong||0;}
+    const skillList=Object.values(skills).filter(x=>x.right+x.wrong>0).map(x=>({...x,total:x.right+x.wrong,accuracy:Math.round(x.right/(x.right+x.wrong)*100)})).sort((a,b)=>a.accuracy-b.accuracy);
+    const log=(s.log||[]).filter(e=>!since||e.at>=since);const pairs=new Map(),kinds={};
+    for(const e of log){if(e.ok||e.type==='speak'||!e.picked)continue;const c=confusion(e.picked,e.answer);if(!c)continue;kinds[c.kind]=(kinds[c.kind]||0)+1;const key=c.kind+'|'+c.picked+'|'+c.answer;const p=pairs.get(key)||{...c,count:0,items:[]};p.count++;if(!p.items.includes(e.id))p.items.push(e.id);pairs.set(key,p);}
+    const confusions=[...pairs.values()].sort((a,b)=>b.count-a.count);
+    const missed=Object.entries(s.items||{}).filter(([id,c])=>ix.items.has(id)&&!ix.assessmentItems.has(id)&&c.wrong>0).map(([id,c])=>{const it=ix.items.get(id);return {id,skill:skillOf(it),label:it.romaji||it.title||it.q||id,meaning:it.meaning||'',wrong:c.wrong,right:c.right,open:!!s.mistakes?.[id]};}).sort((a,b)=>b.wrong-a.wrong||a.right-b.right);
+    const times=log.filter(e=>e.ms>0&&e.ok);const avg=times.length?times.reduce((n,e)=>n+e.ms,0)/times.length:0;
+    const slow=[...new Map(times.filter(e=>e.ms>Math.max(8000,avg*2)).map(e=>[e.id,e])).values()].sort((a,b)=>b.ms-a.ms).slice(0,10).map(e=>({id:e.id,ms:e.ms}));
+    const answered=log.length,right=log.filter(e=>e.ok).length;
+    return {skills:skillList,confusionKinds:Object.entries(kinds).map(([kind,count])=>({kind,count})).sort((a,b)=>b.count-a.count),confusions,missed,slow,logged:{answered,right,since:log[0]?.at||null}};
+  }
+  /** The right answer of a question as text, for the log. */
+  function answerText(q){if(!q)return '';if(q.type==='scenario')return q.options?.[q.answer]?.text||'';if(q.type==='tiles')return `${q.ja} (${q.romaji})`;if(q.type==='speak')return `${q.model?.ja} (${q.model?.romaji})`;return Array.isArray(q.answer)?q.answer.join(''):String(q.answer??'');}
+  /** A practice run made only of the cards you have missed (most missed first). */
+  function buildMistakes(ix,s,seed=1,limit=12){const ids=Object.keys(s.mistakes||{}).filter(id=>ix.items.has(id)&&!ix.assessmentItems.has(id)&&quizzable(ix.items.get(id))).sort((a,b)=>s.mistakes[b]-s.mistakes[a]).slice(0,limit);return fromIds(ix,ids,seed,'review',limit);}
+  /** A plain-text report of weakSpots(), to read, keep or send to a tutor. */
+  function weakReport(ix,s,opts){const w=weakSpots(ix,s,opts),lines=['Komorebi · what I get wrong',''];
+    if(w.skills.length){lines.push('Accuracy by skill (weakest first):');for(const x of w.skills)lines.push(`- ${x.skill}: ${x.accuracy}% (${x.right} of ${x.total})`);lines.push('');}
+    if(w.confusions.length){lines.push('What I mix up:');for(const c of w.confusions.slice(0,10))lines.push(`- ${c.kind}: I said "${c.picked}" instead of "${c.answer}" (${c.count}×)`);lines.push('');}
+    if(w.missed.length){lines.push('Cards I miss most:');for(const m of w.missed.slice(0,15))lines.push(`- ${m.label}${m.meaning?` = ${m.meaning}`:''}: wrong ${m.wrong}×, right ${m.right}×`);}
+    return lines.join('\n');}
+  return {KINDS,INTERVALS,GOALS,RANKS,BADGES,dayKey,parseDay,addDays,daysBetween,weekKey,missedWeekdays,freshState,repairState,touchStreak,liveStreak,addXp,rankOf,indexCourse,norm,romajiKey,acceptsRomaji,rng,shuffle,uniqueOptions,question,teachable,quizzable,lessonSittings,buildLesson,learn,grade,dueItems,learned,vocabulary,pool,buildReview,buildDaily,buildSpeed,buildListening,buildAssessment,buildMatch,buildSort,recommended,progress,awardBadges,recordLesson,recordPractice,recordAssessment,LOG_MAX,logAnswer,confusion,skillOf,weakSpots,buildMistakes,weakReport,answerText};
 })();
 if(typeof module!=='undefined')module.exports={Engine};

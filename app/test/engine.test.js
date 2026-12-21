@@ -81,3 +81,28 @@ test('talk lessons open with at most three overdue cards from other lessons, onl
   assert.equal(E.buildLesson(ix,s,'u13l1',7,0).filter(x=>x.label==='Warm-up: overdue card').length,0);
   assert.ok(today);
 });
+
+test('answer log: kept on repair, capped, and turned into weak spots', () => {
+  const s=E.freshState();
+  assert.deepEqual(s.log,[]);
+  E.logAnswer(s,{id:'u13-1-1',lesson:'u13l1',type:'choice',ok:false,picked:'家族に会います (kazoku ni aimasu)',answer:'家族と会います (kazoku to aimasu)',ms:4000});
+  E.logAnswer(s,{id:'u13-1-1',lesson:'u13l1',type:'choice',ok:false,picked:'家族に会います (kazoku ni aimasu)',answer:'家族と会います (kazoku to aimasu)',ms:3000});
+  E.logAnswer(s,{id:'u13-1-2',type:'choice',ok:true,picked:'x',answer:'x',ms:2000});
+  const back=E.repairState(JSON.parse(JSON.stringify(s)));
+  assert.equal(back.log.length,3);
+  assert.equal(back.log[0].picked,'家族に会います (kazoku ni aimasu)');
+  assert.deepEqual(E.repairState({log:[{bad:1},{at:'2026-12-21T10:00:00Z',id:'a',ok:true}]}).log.length,1);
+  for(let i=0;i<E.LOG_MAX+5;i++)E.logAnswer(s,{id:'a',ok:true});
+  assert.equal(s.log.length,E.LOG_MAX);
+  assert.deepEqual(E.confusion('行きます (ikimasu)','行きました (ikimashita)'),{kind:'verb endings',picked:'ikimasu',answer:'ikimashita'});
+  assert.equal(E.confusion('しがつ (shi-gatsu)','よんがつ (yon-gatsu)').kind,'numbers and dates');
+  const t=E.freshState();t.items['u13-1-1']={box:1,due:'2026-12-22',right:1,wrong:3};t.mistakes['u13-1-1']=3;
+  E.logAnswer(t,{id:'u13-1-1',type:'choice',ok:false,picked:'家族に会います (kazoku ni aimasu)',answer:'家族と会います (kazoku to aimasu)'});
+  const w=E.weakSpots(ix,t);
+  assert.equal(w.confusions[0].kind,'particles');
+  assert.equal(w.confusions[0].picked,'ni');
+  assert.equal(w.missed[0].id,'u13-1-1');
+  assert.ok(w.skills.length===1&&w.skills[0].accuracy===25);
+  assert.ok(E.buildMistakes(ix,t,3).every(q=>q.itemId==='u13-1-1'));
+  assert.match(E.weakReport(ix,t),/I said "ni" instead of "to"/);
+});
