@@ -116,3 +116,18 @@ test('study sessions: kept on repair and summed into minutes per day', () => {
   assert.equal(back.sessions[0].finished,true);
   assert.deepEqual(E.studyMinutes(back),{'2026-12-21':66.5});
 });
+
+test('study summary: lessons, reviews and logged classes by week, in local days', () => {
+  const s=E.freshState(),at=(day,h,m=0)=>{const d=E.parseDay(day);d.setHours(h,m,0,0);return d.toISOString();};
+  E.logSession(s,{start:at('2026-12-21',9),end:at('2026-12-21',9,12),mode:'lesson',finished:true});
+  E.logSession(s,{start:at('2026-12-21',20),end:at('2026-12-21',20,5),mode:'mistakes',finished:true});
+  E.logSession(s,{start:at('2026-12-15',9),end:at('2026-12-15',11),mode:'lesson',finished:false}); // capped at 60
+  E.logClass(s,'2026-12-16');
+  const sum=E.studySummary(s,'2026-12-21',2);
+  assert.equal(Math.round(sum.today),17);assert.equal(Math.round(sum.week),17);assert.equal(Math.round(sum.total),127);
+  assert.deepEqual(sum.byKind,{lesson:72,review:5,class:50});
+  assert.deepEqual(sum.weeks.map(w=>[w.week,Math.round(w.lesson),w.class]),[['2026-12-14',60,50],['2026-12-21',12,0]]);
+  assert.deepEqual(sum.classes,[{day:'2026-12-16',minutes:50}]);
+  assert.equal(sum.since,'2026-12-15');
+  assert.ok(E.removeClass(s,'2026-12-16'));assert.equal(E.studySummary(s,'2026-12-21').classes.length,0);assert.equal(E.removeClass(s,'2026-12-16'),false);
+});

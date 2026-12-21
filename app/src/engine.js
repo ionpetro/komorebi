@@ -175,6 +175,25 @@ const Engine = (() => {
   const LOG_MAX=3000,SESSION_MAX=2000;
   /** One study sitting: when it started and ended, what it was, and how it went (finished or quit). For measuring study time. */
   function logSession(s,x){if(!Array.isArray(s.sessions))s.sessions=[];s.sessions.push({start:x.start,end:x.end||new Date().toISOString(),mode:x.mode||'',lesson:x.lesson||null,answered:Math.max(0,x.answered|0),right:Math.max(0,x.right|0),finished:!!x.finished});if(s.sessions.length>SESSION_MAX)s.sessions.splice(0,s.sessions.length-SESSION_MAX);}
+
+  // Study time by kind, for the Study tab. Live classes (with a tutor) are logged by hand as sessions
+  // with mode "class"; review and mistake rounds count as review; the rest as lessons. Days are local.
+  const STUDY_KIND=m=>m==='class'?'class':m==='review'||m==='mistakes'?'review':'lesson';
+  function sessionMinutes(x){return Math.min(60,Math.max(0,(Date.parse(x.end)-Date.parse(x.start))/6e4))||0;}
+  /** Log a live class as a study session: it starts at `hour` local time on `day` and lasts `minutes`. */
+  function logClass(s,day,minutes=50,hour=10){const d=parseDay(day);d.setHours(hour,0,0,0);logSession(s,{start:d.toISOString(),end:new Date(d.getTime()+minutes*6e4).toISOString(),mode:'class',finished:true});}
+  /** Remove the last class logged on `day` (false if there was none). */
+  function removeClass(s,day){const i=(s.sessions||[]).findLastIndex(x=>x.mode==='class'&&dayKey(new Date(x.start))===day);if(i<0)return false;s.sessions.splice(i,1);return true;}
+  /** Minutes today, this week (from Monday) and in all, by kind, per week for a chart, and the classes logged. */
+  function studySummary(s,today,weeks=8){
+    const wk=weekKey(today),first=addDays(wk,-7*(weeks-1)),rows=[];for(let i=0;i<weeks;i++)rows.push({week:addDays(first,7*i),lesson:0,review:0,class:0});
+    const out={today:0,week:0,total:0,byKind:{lesson:0,review:0,class:0},weeks:rows,classes:[],since:null};
+    for(const x of s.sessions||[]){const m=sessionMinutes(x);if(!m)continue;const day=dayKey(new Date(x.start)),k=STUDY_KIND(x.mode);
+      out.total+=m;out.byKind[k]+=m;if(day===today)out.today+=m;if(day>=wk&&day<=today)out.week+=m;
+      if(!out.since||day<out.since)out.since=day;
+      const row=rows.find(w=>day>=w.week&&day<=addDays(w.week,6));if(row)row[k]+=m;
+      if(k==='class')out.classes.push({day,minutes:Math.round(m)});}
+    out.classes.sort((a,b)=>a.day.localeCompare(b.day));return out;}
   /** Minutes studied per day (from sessions), capped at 60 min a sitting so a phone left open does not count. */
   function studyMinutes(s){const out={};for(const x of s.sessions||[]){const ms=Math.min(36e5,Math.max(0,Date.parse(x.end)-Date.parse(x.start)));if(!ms)continue;const d=x.start.slice(0,10);out[d]=(out[d]||0)+ms/6e4;}for(const d in out)out[d]=Math.round(out[d]*10)/10;return out;}
   function logAnswer(s,e){if(!Array.isArray(s.log))s.log=[];s.log.push({at:e.at||new Date().toISOString(),id:String(e.id),lesson:e.lesson||null,type:e.type||'',mode:e.mode||'',ok:!!e.ok,picked:String(e.picked??'').slice(0,300),answer:String(e.answer??'').slice(0,300),ms:Math.max(0,Math.round(Number(e.ms)||0))});if(s.log.length>LOG_MAX)s.log.splice(0,s.log.length-LOG_MAX);}
@@ -217,6 +236,6 @@ const Engine = (() => {
     if(w.confusions.length){lines.push('What I mix up:');for(const c of w.confusions.slice(0,10))lines.push(`- ${c.kind}: I said "${c.picked}" instead of "${c.answer}" (${c.count}×)`);lines.push('');}
     if(w.missed.length){lines.push('Cards I miss most:');for(const m of w.missed.slice(0,15))lines.push(`- ${m.label}${m.meaning?` = ${m.meaning}`:''}: wrong ${m.wrong}×, right ${m.right}×`);}
     return lines.join('\n');}
-  return {KINDS,INTERVALS,GOALS,RANKS,BADGES,dayKey,parseDay,addDays,daysBetween,weekKey,missedWeekdays,freshState,repairState,touchStreak,liveStreak,addXp,rankOf,indexCourse,norm,romajiKey,acceptsRomaji,rng,shuffle,uniqueOptions,question,teachable,quizzable,lessonSittings,buildLesson,learn,grade,dueItems,learned,vocabulary,pool,buildReview,buildDaily,buildSpeed,buildListening,buildAssessment,buildMatch,buildSort,recommended,progress,awardBadges,recordLesson,recordPractice,recordAssessment,LOG_MAX,logAnswer,confusion,skillOf,weakSpots,buildMistakes,weakReport,answerText,SESSION_MAX,logSession,studyMinutes};
+  return {KINDS,INTERVALS,GOALS,RANKS,BADGES,dayKey,parseDay,addDays,daysBetween,weekKey,missedWeekdays,freshState,repairState,touchStreak,liveStreak,addXp,rankOf,indexCourse,norm,romajiKey,acceptsRomaji,rng,shuffle,uniqueOptions,question,teachable,quizzable,lessonSittings,buildLesson,learn,grade,dueItems,learned,vocabulary,pool,buildReview,buildDaily,buildSpeed,buildListening,buildAssessment,buildMatch,buildSort,recommended,progress,awardBadges,recordLesson,recordPractice,recordAssessment,LOG_MAX,logAnswer,confusion,skillOf,weakSpots,buildMistakes,weakReport,answerText,SESSION_MAX,logSession,studyMinutes,logClass,removeClass,studySummary};
 })();
 if(typeof module!=='undefined')module.exports={Engine};
