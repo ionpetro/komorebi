@@ -23,7 +23,7 @@ const Engine = (() => {
   function daysBetween(a,b) { return Math.round((parseDay(b)-parseDay(a))/86400000); }
   function weekKey(k) { const d=parseDay(k); d.setDate(d.getDate()-((d.getDay()+6)%7)); return dayKey(d); }
   function missedWeekdays(a,b) { let n=0; for(let k=addDays(a,1); k<b; k=addDays(k,1)) { const d=parseDay(k).getDay(); if(d!==0&&d!==6)n++; } return n; }
-  function freshState() { return {v:2,app:'komorebi',onboarded:false,name:'',goal:10,theme:'auto',voice:'',slow:false,xp:0,days:{},streak:0,bestStreak:0,lastDay:null,freezes:1,freezeWeek:null,done:{},sittings:{},kanaProgress:{},showRomaji:true,showKana:true,items:{},mistakes:{},daily:{},speedBest:0,reviewSessions:0,revisits:{},assessments:[],assessmentSeen:{},badges:{},answered:0,correct:0,log:[],updatedAt:0}; }
+  function freshState() { return {v:2,app:'komorebi',onboarded:false,name:'',goal:10,theme:'auto',voice:'',slow:false,xp:0,days:{},streak:0,bestStreak:0,lastDay:null,freezes:1,freezeWeek:null,done:{},sittings:{},kanaProgress:{},showRomaji:true,showKana:true,items:{},mistakes:{},daily:{},speedBest:0,reviewSessions:0,revisits:{},assessments:[],assessmentSeen:{},badges:{},answered:0,correct:0,log:[],sessions:[],updatedAt:0}; }
   function repairState(raw) {
     const s=freshState(); if(!raw||typeof raw!=='object'||Array.isArray(raw))return s;
     const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -53,6 +53,7 @@ const Engine = (() => {
     for(const [id,day]of entries(raw.assessmentSeen))if(/^u(?:[1-9]|1[0-3])$/.test(id)&&validDay(day))s.assessmentSeen[id]=day;
     if(Array.isArray(raw.assessments))s.assessments=raw.assessments.filter(a=>object(a)&&/^u(?:[1-9]|1[0-3])$/.test(a.unitId)&&validDay(a.at)&&Number.isInteger(a.total)&&a.total>0&&Number.isFinite(Number(a.score))).slice(-100).map(a=>({unitId:a.unitId,at:a.at,score:number(a.score,a.total),total:a.total}));
     if(Array.isArray(raw.log))s.log=raw.log.filter(e=>object(e)&&typeof e.at==='string'&&typeof e.id==='string'&&typeof e.ok==='boolean').slice(-LOG_MAX).map(e=>({at:e.at.slice(0,30),id:e.id.slice(0,40),lesson:typeof e.lesson==='string'?e.lesson.slice(0,40):null,type:typeof e.type==='string'?e.type.slice(0,20):'',mode:typeof e.mode==='string'?e.mode.slice(0,20):'',ok:e.ok,picked:typeof e.picked==='string'?e.picked.slice(0,300):'',answer:typeof e.answer==='string'?e.answer.slice(0,300):'',ms:number(e.ms,36e5)}));
+    if(Array.isArray(raw.sessions))s.sessions=raw.sessions.filter(x=>object(x)&&typeof x.start==='string'&&typeof x.end==='string').slice(-SESSION_MAX).map(x=>({start:x.start.slice(0,30),end:x.end.slice(0,30),mode:typeof x.mode==='string'?x.mode.slice(0,20):'',lesson:typeof x.lesson==='string'?x.lesson.slice(0,40):null,answered:number(x.answered,1000),right:number(x.right,1000),finished:x.finished===true}));
     return s;
   }
   function touchStreak(s,today) {
@@ -171,7 +172,11 @@ const Engine = (() => {
   // ---- Answer log and weak spots -------------------------------------------------------------
   // Every graded answer is kept on the device (never sent anywhere): what was picked, the right
   // answer, and how long it took. weakSpots() turns it into "what you do not understand yet".
-  const LOG_MAX=3000;
+  const LOG_MAX=3000,SESSION_MAX=2000;
+  /** One study sitting: when it started and ended, what it was, and how it went (finished or quit). For measuring study time. */
+  function logSession(s,x){if(!Array.isArray(s.sessions))s.sessions=[];s.sessions.push({start:x.start,end:x.end||new Date().toISOString(),mode:x.mode||'',lesson:x.lesson||null,answered:Math.max(0,x.answered|0),right:Math.max(0,x.right|0),finished:!!x.finished});if(s.sessions.length>SESSION_MAX)s.sessions.splice(0,s.sessions.length-SESSION_MAX);}
+  /** Minutes studied per day (from sessions), capped at 60 min a sitting so a phone left open does not count. */
+  function studyMinutes(s){const out={};for(const x of s.sessions||[]){const ms=Math.min(36e5,Math.max(0,Date.parse(x.end)-Date.parse(x.start)));if(!ms)continue;const d=x.start.slice(0,10);out[d]=(out[d]||0)+ms/6e4;}for(const d in out)out[d]=Math.round(out[d]*10)/10;return out;}
   function logAnswer(s,e){if(!Array.isArray(s.log))s.log=[];s.log.push({at:e.at||new Date().toISOString(),id:String(e.id),lesson:e.lesson||null,type:e.type||'',mode:e.mode||'',ok:!!e.ok,picked:String(e.picked??'').slice(0,300),answer:String(e.answer??'').slice(0,300),ms:Math.max(0,Math.round(Number(e.ms)||0))});if(s.log.length>LOG_MAX)s.log.splice(0,s.log.length-LOG_MAX);}
   const PARTICLES=new Set(['wa','ga','o','wo','ni','de','to','kara','mo','no','ka','e','made','ne','yo']);
   const ENDING=/(masu|mashita|masen|deshita|desu|arimasen|ja|dewa)$/;
@@ -212,6 +217,6 @@ const Engine = (() => {
     if(w.confusions.length){lines.push('What I mix up:');for(const c of w.confusions.slice(0,10))lines.push(`- ${c.kind}: I said "${c.picked}" instead of "${c.answer}" (${c.count}×)`);lines.push('');}
     if(w.missed.length){lines.push('Cards I miss most:');for(const m of w.missed.slice(0,15))lines.push(`- ${m.label}${m.meaning?` = ${m.meaning}`:''}: wrong ${m.wrong}×, right ${m.right}×`);}
     return lines.join('\n');}
-  return {KINDS,INTERVALS,GOALS,RANKS,BADGES,dayKey,parseDay,addDays,daysBetween,weekKey,missedWeekdays,freshState,repairState,touchStreak,liveStreak,addXp,rankOf,indexCourse,norm,romajiKey,acceptsRomaji,rng,shuffle,uniqueOptions,question,teachable,quizzable,lessonSittings,buildLesson,learn,grade,dueItems,learned,vocabulary,pool,buildReview,buildDaily,buildSpeed,buildListening,buildAssessment,buildMatch,buildSort,recommended,progress,awardBadges,recordLesson,recordPractice,recordAssessment,LOG_MAX,logAnswer,confusion,skillOf,weakSpots,buildMistakes,weakReport,answerText};
+  return {KINDS,INTERVALS,GOALS,RANKS,BADGES,dayKey,parseDay,addDays,daysBetween,weekKey,missedWeekdays,freshState,repairState,touchStreak,liveStreak,addXp,rankOf,indexCourse,norm,romajiKey,acceptsRomaji,rng,shuffle,uniqueOptions,question,teachable,quizzable,lessonSittings,buildLesson,learn,grade,dueItems,learned,vocabulary,pool,buildReview,buildDaily,buildSpeed,buildListening,buildAssessment,buildMatch,buildSort,recommended,progress,awardBadges,recordLesson,recordPractice,recordAssessment,LOG_MAX,logAnswer,confusion,skillOf,weakSpots,buildMistakes,weakReport,answerText,SESSION_MAX,logSession,studyMinutes};
 })();
 if(typeof module!=='undefined')module.exports={Engine};

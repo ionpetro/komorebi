@@ -106,3 +106,13 @@ test('answer log: kept on repair, capped, and turned into weak spots', () => {
   assert.ok(E.buildMistakes(ix,t,3).every(q=>q.itemId==='u13-1-1'));
   assert.match(E.weakReport(ix,t),/I said "ni" instead of "to"/);
 });
+
+test('study sessions: kept on repair and summed into minutes per day', () => {
+  const s=E.freshState();
+  E.logSession(s,{start:'2026-12-21T18:00:00.000Z',end:'2026-12-21T18:06:30.000Z',mode:'lesson',lesson:'u13l28',answered:12,right:10,finished:true});
+  E.logSession(s,{start:'2026-12-21T20:00:00.000Z',end:'2026-12-21T23:00:00.000Z',mode:'review',answered:3,right:3});
+  const back=E.repairState(JSON.parse(JSON.stringify(s)));
+  assert.equal(back.sessions.length,2);
+  assert.equal(back.sessions[0].finished,true);
+  assert.deepEqual(E.studyMinutes(back),{'2026-12-21':66.5});
+});
