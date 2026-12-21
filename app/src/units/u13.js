@@ -16,8 +16,13 @@ const q=(title,scene,prompt,options,answer)=>({kind:'scenario',title,scene,q:pro
 // wt: a word asked first, with no teaching card before it.
 const st=(a,tiles,distractors,say)=>({...s(a,tiles,distractors,say),transfer:true});
 const wt=(a,distractors,say)=>({...w(a,distractors,say),transfer:true});
+// Talk with Risa. sp: Risa says a line, you answer out loud from an English cue, then compare with the model.
+// sh: shadowing, hear a line and say it right after. talk: a lesson that opens with up to three overdue cards.
+const sp=(title,risa,cue,ans,say)=>({kind:'speak',mode:'answer',title,prompt:p(risa),cue,answer:p(ans),say,transfer:true,src:general,status:'general'});
+const sh=(title,line,say)=>({kind:'speak',mode:'shadow',title,prompt:p(line),answer:p(line),say,transfer:true,src:general,status:'general'});
+const talk=(...a)=>({...lesson(...a),warmup:true});
 const lesson=(n,title,scene,mission,dialogue,items)=>({id:`u13l${n}`,title,scene,mission,dialogue,items:items.map((item,i)=>({id:`u13-${n}-${i+1}`,...item}))});
-const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages · jobs and school · weekends · year-end holidays · scripts and history · festivals · fish · revision exams · levelled exams 1–4',lessons:[
+const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages · jobs and school · weekends · year-end holidays · scripts and history · festivals · fish · revision exams · levelled exams 1–4 · talk with Risa',lessons:[
 
 // Class 1 · Nov 16, 2026 · trial lesson: self-introduction, word order, wa and desu.
 lesson(1,'Class 1 · Watashi wa Ion desu','Your first class with Risa (Nov 16). She asks you to introduce yourself in Japanese.','Say out loud: Watashi wa Ion desu. Girisha-jin desu. Dōzo yoroshiku onegaishimasu. Repeat it until you can say it without looking.',[
@@ -625,6 +630,109 @@ q('Read the question','A Japanese friend writes: きのう、だれと きょう
 ['Who are you going to church with tomorrow?','Kinō is yesterday, and -mashita is the past.'],
 ['Who did you go to church with yesterday?','Kinō, dare to kyōkai ni ikimashita ka.'],
 ['Where did you go with a friend yesterday?','Kyōkai ni = to church, and dare to = with whom. They already know the place.']],1)
+]),
+
+// Talk with Risa · Dec 21, 2026 · speaking practice for classes 1–5. You answer out loud, then grade yourself.
+// Every lesson mixes classes and opens with overdue cards. Extra drills on what Ion missed most:
+// verb endings, particles in a sentence, numbers, dates and counters.
+talk(23,'Talk with Risa 1 · Who you are','Speaking practice. Risa asks about you, like in your first classes. Answer out loud before you look.','Answer every question out loud before you tap. Then tell Risa about yourself in five sentences: name, Greek, age, birthday, job.',[
+d('Risa',['今日は話しましょう。','きょうははなしましょう。','Kyō wa hanashimashō.','Today, let\'s talk.']),
+d('You',['はい、お願いします。','はい、おねがいします。','Hai, onegaishimasu.','Yes, please.'])],[
+sp('Your name',['お名前は何ですか。','おなまえはなんですか。','O-namae wa nan desu ka.','What is your name?'],'Tell her your name. No san on your own name.',['イオンです。','イオンです。','Ion desu.','I am Ion.'],'Swap nan for your name and drop ka. Watashi wa is optional here.'),
+sp('Where from?',['どこから来ましたか。','どこからきましたか。','Doko kara kimashita ka.','Where are you from?'],'Say you came from Greece.',['ギリシャから来ました。','ギリシャからきました。','Girisha kara kimashita.','I came from Greece.'],'Kara = from. Keep her -mashita ending.'),
+sp('Japanese?',['イオンさんは日本人ですか。','イオンさんはにほんじんですか。','Ion-san wa Nihon-jin desu ka.','Ion, are you Japanese?'],'Say no, you are not Japanese. You are Greek.',['いいえ、日本人じゃありません。ギリシャ人です。','いいえ、にほんじんじゃありません。ギリシャじんです。','Iie, Nihon-jin ja arimasen. Girisha-jin desu.','No, I am not Japanese. I am Greek.'],'The negative of desu is ja arimasen.'),
+sp('Your age',['おいくつですか。','おいくつですか。','Oikutsu desu ka.','How old are you?'],'Say you are 28.',['二十八歳です。','にじゅうはっさいです。','Nijū-has-sai desu.','I am 28.'],'8 + sai becomes hassai.'),
+sp('Your birthday',['お誕生日はいつですか。','おたんじょうびはいつですか。','O-tanjōbi wa itsu desu ka.','When is your birthday?'],'December 30th. Month first, then the day.',['十二月三十日です。','じゅうにがつさんじゅうにちです。','Jūni-gatsu sanjū-nichi desu.','December 30th.'],'Month (gatsu), then day (nichi), then desu.'),
+sp('Your job',['お仕事は何ですか。','おしごとはなんですか。','O-shigoto wa nan desu ka.','What is your job?'],'Say you work for Job Machine: the company, の, then your role.',['ジョブマシーンの社員です。','ジョブマシーンのしゃいんです。','Jobu Mashīn no shain desu.','I work for Job Machine.'],'Company + no + shain.'),
+sh('Shadow: your introduction',['私はイオンです。ギリシャ人です。どうぞよろしくお願いします。','わたしはイオンです。ギリシャじんです。どうぞよろしくおねがいします。','Watashi wa Ion desu. Girisha-jin desu. Dōzo yoroshiku onegaishimasu.','I am Ion. I am Greek. Nice to meet you.'],'Say it as one smooth introduction, without long pauses between the sentences.'),
+sp('How are you?',['お元気ですか。','おげんきですか。','O-genki desu ka.','How are you?'],'Say yes, you are well.',['はい、元気です。','はい、げんきです。','Hai, genki desu.','Yes, I am well.'],'Drop the o- and the ka when you answer about yourself.'),
+st(['私はギリシャ人です。二十八歳です。','わたしはギリシャじんです。にじゅうはっさいです。','Watashi wa Girisha-jin desu. Nijū-has-sai desu.','I am Greek. I am 28.'],[['私','watashi'],['は','wa'],['ギリシャ人','Girisha-jin'],['です','desu'],['二十八歳','nijū-has-sai'],['です','desu']],[['二十八人','nijūhachi-nin']],'Watashi wa once, then each fact ends in desu. Age uses sai, not nin.'),
+q('Your friend\'s age','Risa asks how old your friend is. He is 21.','Which answer is right?',[
+['にじゅういちさいです。 (Nijū-ichi-sai desu.)','1 changes before sai: issai.'],
+['にじゅういっさいです。 (Nijū-is-sai desu.)','21 ends in 1, so issai: nijū-is-sai.'],
+['にじゅういちにんです。 (Nijū-ichi-nin desu.)','Nin counts people, not years.']],1),
+sp('Ask her back',['私は日本語の先生です。','わたしはにほんごのせんせいです。','Watashi wa nihongo no sensei desu.','I am a Japanese teacher.'],'Ask Risa her age, politely.',['おいくつですか。','おいくつですか。','Oikutsu desu ka.','How old are you?'],'Oikutsu is the polite way. Nan-sai is plainer.'),
+sp('Saying goodbye',['じゃあ、また来週。','じゃあ、またらいしゅう。','Jā, mata raishū.','Well then, see you next week.'],'Say the casual goodbye Risa likes.',['またね！','またね！','Mata ne!','See you soon!'],'Mata ne is warmer than sayōnara for someone you will see again.')
+]),
+
+talk(24,'Talk with Risa 2 · Did, didn\'t, will','Speaking practice on the four verb endings. Risa asks about yesterday, today and the weekend.','Say ikimasu, ikimashita, ikimasen, ikimasen deshita. Then tell Risa what you did yesterday and what you will do tomorrow.',[
+d('Risa',['昨日は何をしましたか。','きのうはなにをしましたか。','Kinō wa nani o shimashita ka.','What did you do yesterday?']),
+d('You',['友達とゲームをしました。','ともだちとゲームをしました。','Tomodachi to gēmu o shimashita.','I played games with a friend.'])],[
+sp('Yesterday',['昨日は何をしましたか。','きのうはなにをしましたか。','Kinō wa nani o shimashita ka.','What did you do yesterday?'],'Say you played games with a friend.',['友達とゲームをしました。','ともだちとゲームをしました。','Tomodachi to gēmu o shimashita.','I played games with a friend.'],'Yesterday is over: -mashita. と = with.'),
+sp('Did you work?',['昨日、働きましたか。','きのう、はたらきましたか。','Kinō, hatarakimashita ka.','Did you work yesterday?'],'Say no, you did not work.',['いいえ、働きませんでした。','いいえ、はたらきませんでした。','Iie, hatarakimasen deshita.','No, I did not work.'],'Past negative: -masen deshita.'),
+sp('Tomorrow',['明日は何をしますか。','あしたはなにをしますか。','Ashita wa nani o shimasu ka.','What will you do tomorrow?'],'Say you will work tomorrow.',['明日は仕事をします。','あしたはしごとをします。','Ashita wa shigoto o shimasu.','Tomorrow I will work.'],'Tomorrow is ahead: -masu. Hatarakimasu works too.'),
+sp('On Sunday',['日曜日に教会に行きましたか。','にちようびにきょうかいにいきましたか。','Nichiyōbi ni kyōkai ni ikimashita ka.','Did you go to church on Sunday?'],'Say yes, you went.',['はい、行きました。','はい、いきました。','Hai, ikimashita.','Yes, I went.'],'Answer with her verb and ending: ikimashita.'),
+sp('This weekend',['今週末は教会に行きますか。','こんしゅうまつはきょうかいにいきますか。','Konshūmatsu wa kyōkai ni ikimasu ka.','Are you going to church this weekend?'],'Say no, you are not going.',['いいえ、行きません。','いいえ、いきません。','Iie, ikimasen.','No, I am not going.'],'Not yet happened and not happening: -masen.'),
+sp('Last weekend',['先週末は何をしましたか。','せんしゅうまつはなにをしましたか。','Senshūmatsu wa nani o shimashita ka.','What did you do last weekend?'],'Say you went to church, and after that you had a barbecue.',['教会に行きました。それからバーベキューをしました。','きょうかいにいきました。それからバーベキューをしました。','Kyōkai ni ikimashita. Sore kara bābekyū o shimashita.','I went to church. After that, I had a barbecue.'],'Two finished actions, two -mashita. Sore kara links them.'),
+sh('Shadow: your weekend',['教会に行きました。それからバーベキューをしました。','きょうかいにいきました。それからバーベキューをしました。','Kyōkai ni ikimashita. Sore kara bābekyū o shimashita.','I went to church. After that, I had a barbecue.'],'Notice the small pause in ikimashita: the i in shi is almost silent.'),
+sp('Me neither',['昨日は働きませんでした。','きのうははたらきませんでした。','Kinō wa hatarakimasen deshita.','I didn\'t work yesterday.'],'You didn\'t either. Say "me neither".',['私も働きませんでした。','わたしもはたらきませんでした。','Watashi mo hatarakimasen deshita.','I didn\'t either.'],'Mo + her same ending.'),
+sp('Me too',['先週末、ゲームをしました。','せんしゅうまつ、ゲームをしました。','Senshūmatsu, gēmu o shimashita.','I played games last weekend.'],'You did too.',['私もしました。','わたしもしました。','Watashi mo shimashita.','I did too.'],'Mo + the same past ending.'),
+st(['昨日は仕事をしませんでした。','きのうはしごとをしませんでした。','Kinō wa shigoto o shimasen deshita.','Yesterday I did not work.'],[['昨日','kinō'],['は','wa'],['仕事','shigoto'],['を','o'],['しませんでした','shimasen deshita']],[['しません','shimasen'],['に','ni']],'Yesterday + negative = -masen deshita.'),
+q('Friday plans','It is Friday. Risa asks: 今週末、何をしますか (konshūmatsu, nani o shimasu ka). You will see friends.','Which answer fits?',[
+['友達に会います。 (Tomodachi ni aimasu.)','Still ahead, so -masu, and the person you meet takes に.'],
+['友達に会いました。 (Tomodachi ni aimashita.)','-mashita says it already happened.'],
+['友達を会います。 (Tomodachi o aimasu.)','Aimasu takes に for the person, not を.']],0),
+sp('Today',['今日は何をしましたか。','きょうはなにをしましたか。','Kyō wa nani o shimashita ka.','What did you do today?'],'Say you worked today, and then played games.',['今日は働きました。それからゲームをしました。','きょうははたらきました。それからゲームをしました。','Kyō wa hatarakimashita. Sore kara gēmu o shimashita.','Today I worked. Then I played games.'],'Already happened today: -mashita.')
+]),
+
+talk(25,'Talk with Risa 3 · Who, where, with whom','Speaking practice on the small words: に, で, と, から, の, も and が. Risa asks about your holidays and your friends.','Say one sentence each with ni, de, to and mo about your year-end holidays.',[
+d('Risa',['年末年始は何をしますか。','ねんまつねんしはなにをしますか。','Nenmatsu nenshi wa nani o shimasu ka.','What are you doing over the holidays?']),
+d('You',['家族に会います。','かぞくにあいます。','Kazoku ni aimasu.','I\'m seeing my family.'])],[
+sp('When and whom',['年末年始は何をしますか。','ねんまつねんしはなにをしますか。','Nenmatsu nenshi wa nani o shimasu ka.','What are you doing over the holidays?'],'Say you will see your family on the 31st.',['三十一日に家族に会います。','さんじゅういちにちにかぞくにあいます。','Sanjūichi-nichi ni kazoku ni aimasu.','I will see my family on the 31st.'],'Two に: a point in time, and the person you meet.'),
+sp('Where',['どこで過ごしますか。','どこですごしますか。','Doko de sugoshimasu ka.','Where will you spend it?'],'At your parents\' house.',['両親のうちで過ごします。','りょうしんのうちですごします。','Ryōshin no uchi de sugoshimasu.','At my parents\' house.'],'Where something happens takes で.'),
+sp('With whom',['誰と過ごしますか。','だれとすごしますか。','Dare to sugoshimasu ka.','Who will you spend it with?'],'With your family.',['家族と過ごします。','かぞくとすごします。','Kazoku to sugoshimasu.','With my family.'],'Dare to asks with whom; answer with a person + と.'),
+sh('Shadow: the holidays',['三十一日に両親のうちで家族と過ごします。','さんじゅういちにちにりょうしんのうちでかぞくとすごします。','Sanjūichi-nichi ni ryōshin no uchi de kazoku to sugoshimasu.','On the 31st I will spend time with my family at my parents\' house.'],'A long one. Hear each particle: ni, no, de, to.'),
+sp('Who came?',['誰と来ましたか。','だれときましたか。','Dare to kimashita ka.','Who did you come with?'],'Say you came with a friend.',['友達と来ました。','ともだちときました。','Tomodachi to kimashita.','I came with a friend.'],'Person + と.'),
+sp('Me too, with suki',['私は魚が好きです。','わたしはさかながすきです。','Watashi wa sakana ga suki desu.','I like fish.'],'You like fish too. Say "me too".',['私も魚が好きです。','わたしもさかながすきです。','Watashi mo sakana ga suki desu.','I like fish too.'],'も replaces は; suki keeps が.'),
+sp('Do you like games?',['ゲームが好きですか。','ゲームがすきですか。','Gēmu ga suki desu ka.','Do you like games?'],'Say yes, you like games.',['はい、ゲームが好きです。','はい、ゲームがすきです。','Hai, gēmu ga suki desu.','Yes, I like games.'],'The thing you like takes が.'),
+sp('At a restaurant',['ここはレストランです。','ここはレストランです。','Koko wa resutoran desu.','We are at a restaurant.'],'Ask the staff politely where the restroom is.',['お手洗いはどこですか。','おてあらいはどこですか。','O-tearai wa doko desu ka.','Where is the restroom?'],'Polite with staff: o-tearai, wa, doko desu ka.'),
+sp('My friend too',['私の友達はギリシャ人です。','わたしのともだちはギリシャじんです。','Watashi no tomodachi wa Girisha-jin desu.','My friend is Greek.'],'Say: my friend is Greek too.',['私の友達もギリシャ人です。','わたしのともだちもギリシャじんです。','Watashi no tomodachi mo Girisha-jin desu.','My friend is Greek too.'],'の for "my friend", も instead of は for "too".'),
+st(['東京で友達に会いました。','とうきょうでともだちにあいました。','Tōkyō de tomodachi ni aimashita.','I met a friend in Tokyo.'],[['東京','Tōkyō'],['で','de'],['友達','tomodachi'],['に','ni'],['会いました','aimashita']],[['を','o'],['見ました','mimashita']],'Where (で), whom you meet (に), and aimasu for people.'),
+q('Fish in Greece too','You want to tell Risa that in Greece you eat fish too.','Which sentence is right?',[
+['ギリシャにも魚を食べます。 (Girisha ni mo sakana o tabemasu.)','に marks a destination, not where you eat.'],
+['ギリシャでも魚を食べます。 (Girisha de mo sakana o tabemasu.)','で for where, then も: de mo, "in ... too".'],
+['ギリシャをも魚を食べます。 (Girisha o mo sakana o tabemasu.)','を marks what you eat, and it drops out before も anyway.']],1),
+sp('Going where?',['どこに行きますか。','どこにいきますか。','Doko ni ikimasu ka.','Where are you going?'],'Say you are going to Tokyo with a friend.',['友達と東京に行きます。','ともだちととうきょうにいきます。','Tomodachi to Tōkyō ni ikimasu.','I am going to Tokyo with a friend.'],'With whom (と), where to (に), verb last.')
+]),
+
+talk(26,'Talk with Risa 4 · Numbers, dates and people','Speaking practice on the numbers that tripped you up: people, ages, and dates with special readings.','Count people out loud from hitori to jū-nin. Then say three dates: your birthday, March 3 and May 5.',[
+d('Risa',['何人いますか。','なんにんいますか。','Nan-nin imasu ka.','How many people are there?']),
+d('You',['二人います。','ふたりいます。','Futari imasu.','There are two of us.'])],[
+sp('Two of you',['何人いますか。','なんにんいますか。','Nan-nin imasu ka.','How many people are there?'],'There are two of you.',['二人います。','ふたりいます。','Futari imasu.','There are two of us.'],'Two people is futari, and people take imasu.'),
+sp('Four children',['子供が何人いますか。','こどもがなんにんいますか。','Kodomo ga nan-nin imasu ka.','How many children do you have?'],'Imagine you have four children.',['四人います。','よにんいます。','Yo-nin imasu.','I have four.'],'Four people is yo-nin, not yon-nin.'),
+sp('A table for three',['何人ですか。','なんにんですか。','Nan-nin desu ka.','How many people?'],'You are three people at a restaurant.',['三人です。','さんにんです。','San-nin desu.','Three people.'],'From three on the counter is regular: san-nin.'),
+sp('Your friend\'s age',['友達はおいくつですか。','ともだちはおいくつですか。','Tomodachi wa oikutsu desu ka.','How old is your friend?'],'Your friend is 21.',['二十一歳です。','にじゅういっさいです。','Nijū-is-sai desu.','21.'],'Ends in 1, so issai.'),
+sp('A baby',['子供は何歳ですか。','こどもはなんさいですか。','Kodomo wa nan-sai desu ka.','How old is the child?'],'The child is one year old.',['一歳です。','いっさいです。','Is-sai desu.','One year old.'],'One + sai = issai.'),
+sp('Twenty',['何歳ですか。','なんさいですか。','Nan-sai desu ka.','How old is she?'],'Your friend\'s sister just turned 20. Use the special word.',['はたちです。','はたちです。','Hatachi desu.','She is 20.'],'Twenty years old is hatachi.'),
+sp('Girls\' Day',['ひな祭りはいつですか。','ひなまつりはいつですか。','Hinamatsuri wa itsu desu ka.','When is Hinamatsuri?'],'March 3rd.',['三月三日です。','さんがつみっかです。','Sangatsu mikka desu.','March 3rd.'],'The 3rd is mikka.'),
+sp('Children\'s Day',['こどもの日はいつですか。','こどものひはいつですか。','Kodomo no Hi wa itsu desu ka.','When is Children\'s Day?'],'May 5th.',['五月五日です。','ごがついつかです。','Gogatsu itsuka desu.','May 5th.'],'The 5th is itsuka.'),
+sh('Shadow: counting people',['一人、二人、三人、四人、五人。','ひとり、ふたり、さんにん、よにん、ごにん。','Hitori, futari, san-nin, yo-nin, go-nin.','One, two, three, four, five people.'],'The two odd ones come first: hitori, futari. Then yo-nin for four.'),
+sh('Shadow: numbers',['十八、二十八、三十八、四十五、七十一。','じゅうはち、にじゅうはち、さんじゅうはち、よんじゅうご、ななじゅういち。','Jūhachi, nijūhachi, sanjūhachi, yonjūgo, nanajūichi.','18, 28, 38, 45, 71.'],'In big numbers 4 is yon and 7 is nana.'),
+st(['子供が三人います。','こどもがさんにんいます。','Kodomo ga san-nin imasu.','I have three children.'],[['子供','kodomo'],['が','ga'],['三人','san-nin'],['います','imasu']],[['あります','arimasu'],['三歳','san-sai']],'People: nin and imasu.'),
+q('A friend\'s birthday','Risa asks when your friend\'s birthday is. It is December 3rd.','What do you say?',[
+['じゅうにがつ みっかです。 (Jūni-gatsu mikka desu.)','The 3rd is mikka.'],
+['じゅうにがつ さんにちです。 (Jūni-gatsu san-nichi desu.)','The first ten days have special readings: the 3rd is mikka.'],
+['みっか じゅうにがつです。 (Mikka jūni-gatsu desu.)','Month first, then the day.']],0)
+]),
+
+talk(27,'Talk with Risa 5 · A whole conversation','Speaking practice mixing everything from classes 1 to 5, like a real class: Risa jumps from topic to topic.','Have the whole conversation out loud without looking: introduce yourself, your job, your holidays, last weekend, food.',[
+d('Risa',['はじめまして。リサです。','はじめまして。リサです。','Hajimemashite. Risa desu.','Nice to meet you. I am Risa.']),
+d('You',['はじめまして。イオンです。','はじめまして。イオンです。','Hajimemashite. Ion desu.','Nice to meet you. I am Ion.'])],[
+sp('Introduce yourself',['はじめまして。リサです。','はじめまして。リサです。','Hajimemashite. Risa desu.','Nice to meet you. I am Risa.'],'Introduce yourself in three sentences: name, Greek, and the closing phrase.',['私はイオンです。ギリシャ人です。どうぞよろしくお願いします。','わたしはイオンです。ギリシャじんです。どうぞよろしくおねがいします。','Watashi wa Ion desu. Girisha-jin desu. Dōzo yoroshiku onegaishimasu.','I am Ion. I am Greek. Nice to meet you.'],'Watashi wa only once.'),
+sp('Your job, again',['お仕事は何ですか。','おしごとはなんですか。','O-shigoto wa nan desu ka.','What is your job?'],'You work for Job Machine.',['ジョブマシーンの社員です。','ジョブマシーンのしゃいんです。','Jobu Mashīn no shain desu.','I work for Job Machine.'],'Company + no + shain.'),
+sp('The holidays',['年末年始は何をしますか。','ねんまつねんしはなにをしますか。','Nenmatsu nenshi wa nani o shimasu ka.','What are you doing over the holidays?'],'Say you will spend time with your family at your parents\' house.',['両親のうちで家族と過ごします。','りょうしんのうちでかぞくとすごします。','Ryōshin no uchi de kazoku to sugoshimasu.','I will spend time with my family at my parents\' house.'],'Where (で), with whom (と).'),
+sp('Last weekend',['先週末は何をしましたか。','せんしゅうまつはなにをしましたか。','Senshūmatsu wa nani o shimashita ka.','What did you do last weekend?'],'Say you did not work, and you played games with a friend.',['働きませんでした。友達とゲームをしました。','はたらきませんでした。ともだちとゲームをしました。','Hatarakimasen deshita. Tomodachi to gēmu o shimashita.','I didn\'t work. I played games with a friend.'],'Both are past: -masen deshita and -mashita.'),
+sp('Children?',['子供がいますか。','こどもがいますか。','Kodomo ga imasu ka.','Do you have children?'],'Say no, you don\'t.',['いいえ、いません。','いいえ、いません。','Iie, imasen.','No, I don\'t.'],'People take imasu, so the negative is imasen.'),
+sp('A pen?',['ボールペンがありますか。','ボールペンがありますか。','Bōrupen ga arimasu ka.','Do you have a ballpoint pen?'],'Say yes, you have one.',['はい、あります。','はい、あります。','Hai, arimasu.','Yes, I do.'],'Things take arimasu.'),
+sp('Mackerel',['私は鯖が好きです。','わたしはさばがすきです。','Watashi wa saba ga suki desu.','I like mackerel.'],'You like mackerel too.',['私も鯖が好きです。','わたしもさばがすきです。','Watashi mo saba ga suki desu.','I like mackerel too.'],'も on 私 means "me too".'),
+sp('Fish in Greece',['ギリシャでも魚を食べますか。','ギリシャでもさかなをたべますか。','Girisha de mo sakana o tabemasu ka.','Do you eat fish in Greece too?'],'Say yes, you eat sardines.',['はい、いわしを食べます。','はい、いわしをたべます。','Hai, iwashi o tabemasu.','Yes, we eat sardines.'],'Iwashi = sardine; what you eat takes を.'),
+sh('Shadow: weekend plans',['今週末何をしますか。友達とゲームをします。','こんしゅうまつなにをしますか。ともだちとゲームをします。','Konshūmatsu nani o shimasu ka. Tomodachi to gēmu o shimasu.','What are you doing this weekend? I am playing games with a friend.'],'Say both parts: her question and your answer.'),
+st(['先週末、友達とゲームをしました。','せんしゅうまつ、ともだちとゲームをしました。','Senshūmatsu, tomodachi to gēmu o shimashita.','Last weekend I played games with a friend.'],[['先週末','senshūmatsu'],['友達','tomodachi'],['と','to'],['ゲーム','gēmu'],['を','o'],['しました','shimashita']],[['します','shimasu'],['の','no']],'Last weekend is over: -mashita. と = with.'),
+q('End of class','Risa says: 今日はありがとうございました。また来週 (kyō wa arigatō gozaimashita. Mata raishū — thank you for today, see you next week).','What do you say?',[
+['ありがとうございました。またね！ (Arigatō gozaimashita. Mata ne!)','Thank her back and say see you soon.'],
+['はじめまして。 (Hajimemashite.)','Only for a first meeting.'],
+['いただきます。 (Itadakimasu.)','Said before eating.']],0),
+sp('Going to Japan',['日本に行きますか。','にほんにいきますか。','Nihon ni ikimasu ka.','Are you going to Japan?'],'Say yes, you are going to Japan with a friend.',['はい、友達と日本に行きます。','はい、ともだちとにほんにいきます。','Hai, tomodachi to Nihon ni ikimasu.','Yes, I am going to Japan with a friend.'],'With whom (と), where to (に), -masu for the future.')
 ])
 ],assessment:[
 {id:'u13-check-1',...q('Meeting Risa again','Your next class starts. Risa says こんにちは (konnichiwa — hello) and asks you to introduce yourself again, briefly.','Which introduction is best?',[

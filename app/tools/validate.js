@@ -55,6 +55,12 @@ function validateCourse(units,{strict=false}={}){
           else if(new Set(it.options.map(o=>E.norm(o.text))).size!==it.options.length)bad(w,'scenario options duplicate');
           if(!Number.isInteger(it.answer)||it.answer<0||it.answer>=(it.options||[]).length)bad(w,'answer index invalid');
           if(it.transfer!==true)bad(w,'scenario must be transfer');
+        }else if(it.kind==='speak'){
+          const ph=x=>x&&['ja','kana','romaji','meaning'].every(k=>str(x[k]));
+          if(!str(it.title)||!['answer','shadow'].includes(it.mode))bad(w,'speak needs title and mode answer or shadow');
+          if(!ph(it.prompt))bad(w,'speak prompt needs ja, kana, romaji and meaning');
+          if(it.mode==='answer'&&(!str(it.cue)||!ph(it.answer)))bad(w,'speak answer needs a cue and a complete model answer');
+          if(it.transfer!==true)bad(w,'speak must be transfer (asked before any teaching card)');
         }else if(it.kind==='pairs'){
           if(!arr(it.pairs,3)||it.pairs.length>5)bad(w,'3–5 pairs required');
           else {for(const p of it.pairs)for(const k of ['ja','kana','romaji','meaning'])if(!str(p[k]))bad(w,`pair missing ${k}`);

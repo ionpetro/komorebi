@@ -59,3 +59,25 @@ test('the word list separates learned, class and all entries without repeats',()
   for(const scope of ['classes','all']){const v=E.vocabulary(ix,s,scope),list=[...v.words,...v.expressions];assert.ok(v.words.length&&v.expressions.length);assert.equal(new Set(list.map(it=>E.norm(it.ja))).size,list.length);assert.ok(list.every(it=>!ix.assessmentItems.has(it.id)));}
   assert.ok(E.vocabulary(ix,s,'classes').words.every(it=>ix.location.get(it.id).unit.id==='u13'));
 });
+test('speak cards ask first, carry Risa\'s line and a model answer, and are self-graded',()=>{
+  const it=ix.items.get('u13-23-1');assert.equal(it.kind,'speak');
+  const q=E.question(it,E.rng(1),'transfer');
+  assert.equal(q.type,'speak');assert.equal(q.mode,'answer');assert.equal(q.answer,'got');
+  assert.ok(q.risa.ja&&q.risa.romaji&&q.model.ja&&q.model.romaji&&q.prompt);
+  const shadow=[...ix.items.values()].find(x=>x.kind==='speak'&&x.mode==='shadow');
+  assert.equal(E.question(shadow,E.rng(1)).mode,'shadow');
+  const steps=E.buildLesson(ix,E.freshState(),'u13l23',1,0);
+  assert.ok(!steps.some(s=>s.type==='teach'),'speak lessons never show the answer before asking');
+  assert.ok(!steps.some(s=>s.retrieval&&s.type==='speak'),'no instant repeat of a speak card');
+});
+test('talk lessons open with at most three overdue cards from other lessons, only in the first sitting',()=>{
+  const s=E.freshState(),today=E.dayKey();
+  for(const id of ['u13-1-1','u13-2-1','u13-3-1','u13-4-1','u13-5-1'])s.items[id]={box:1,due:'2026-01-01',right:1,wrong:0};
+  s.items['u13-23-2']={box:1,due:'2026-01-01',right:1,wrong:0};
+  const first=E.buildLesson(ix,s,'u13l23',7,0),warm=first.filter(x=>x.label==='Warm-up: overdue card');
+  assert.equal(warm.length,3);assert.ok(warm.every(x=>!x.itemId.startsWith('u13-23-')));
+  assert.ok(first.indexOf(warm[2])<first.findIndex(x=>x.itemId?.startsWith('u13-23-')));
+  assert.equal(E.buildLesson(ix,s,'u13l23',7,1).filter(x=>x.label==='Warm-up: overdue card').length,0);
+  assert.equal(E.buildLesson(ix,s,'u13l1',7,0).filter(x=>x.label==='Warm-up: overdue card').length,0);
+  assert.ok(today);
+});

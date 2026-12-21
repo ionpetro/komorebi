@@ -29,7 +29,7 @@ test('all sittings across twenty seeds expose every intended item with valid, bo
   assert.ok(sittings.every(s=>s.length>=3&&s.length<=5),`${l.id}: unbalanced sitting lengths ${sittings.map(s=>s.length)}`);
   for(let seed=1;seed<=20;seed++) for(let j=0;j<sittings.length;j++){
    const steps=E.buildLesson(ix,E.freshState(),l.id,seed,j);
-   assert.ok(steps.length>=5&&steps.length<=24,`${l.id} sitting ${j}: unbounded step count`);
+   assert.ok(steps.length>=(l.warmup?sittings[j].length:5)&&steps.length<=24,`${l.id} sitting ${j}: unbounded step count`);
    for(const id of sittings[j])assert.ok(steps.some(s=>s.itemId===id&&s.type!=='teach'&&!s.guess),`${id}: no actual retrieval`);
    for(const q of steps){
     if(q.type==='choice'){

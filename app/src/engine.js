@@ -1,6 +1,6 @@
 // Komorebi's pure learning engine. No browser APIs or external services.
 const Engine = (() => {
-  const KINDS = ['word','sentence','character','grammar','culture','scenario','pairs','sort'];
+  const KINDS = ['word','sentence','character','grammar','culture','scenario','pairs','sort','speak'];
   const INTERVALS = [1,3,7,14,30,60];
   const GOALS = [10,20,30];
   const RANKS = [
@@ -91,6 +91,8 @@ const Engine = (() => {
     if(it.kind==='sentence'){const good=[];for(const tile of it.tiles||[]){if(/^[\p{P}\p{Z}]+$/u.test(tile.ja)&&good.length)good[good.length-1]={...good[good.length-1],ja:good[good.length-1].ja+tile.ja};else good.push({...tile});}return {...base,type:'tiles',prompt:it.meaning,ja:it.ja,kana:it.kana,romaji:it.romaji,meaning:it.meaning,tiles:shuffle([...good,...(it.distractors||[])].map((tile,i)=>({...tile,key:i})),r),answer:good.map(t=>t.ja),explain:it.say,transfer:!!it.transfer};}
     if(it.kind==='grammar'||it.kind==='culture'){const q=it.quiz||{};return {...base,type:'choice',prompt:q.q||it.title,title:it.title,options:shuffle(q.options||[],r),answer:q.answer,explain:q.why||it.say};}
     if(it.kind==='scenario'){const options=shuffle((it.options||[]).map((o,i)=>({...o,original:i})),r);return {...base,type:'scenario',prompt:it.q,title:it.title,scene:it.scene,options,answer:options.findIndex(o=>o.original===it.answer),explain:it.say,phrase:it.phrase,transfer:true};}
+    // Speak: hear Risa's line, answer out loud from an English cue (or shadow the line), then reveal the model and grade yourself.
+    if(it.kind==='speak')return {...base,label:mode==='review'?'Say it again':it.mode==='shadow'?'Shadow it':'Say it out loud',type:'speak',mode:it.mode==='shadow'?'shadow':'answer',title:it.title,prompt:it.cue||'',risa:it.prompt,model:it.answer||it.prompt,options:['got','missed'],answer:'got',explain:it.say};
     if(it.kind==='pairs')return {...base,type:'match',prompt:it.title,title:it.title,pairs:shuffle((it.pairs||[]).map((p,i)=>({...p,key:i})),r),explain:it.say};
     if(it.kind==='sort')return {...base,type:'sort',prompt:it.q||it.title,title:it.title,buckets:it.buckets,entries:shuffle((it.entries||[]).map((e,i)=>({...e,key:i})),r),explain:it.say};
     return null;
@@ -100,13 +102,16 @@ const Engine = (() => {
   function lessonSittings(ix,lessonId){const lesson=ix.lessonById.get(lessonId);if(!lesson)return[];const items=lesson.items||[],n=Math.ceil(items.length/5),chunks=[];let at=0;for(let i=0;i<n;i++){const size=Math.ceil((items.length-at)/(n-i));chunks.push(items.slice(at,at+size).map(x=>x.id));at+=size;}return chunks;}
   function buildLesson(ix,s,lessonId,seed=1,sitting=0){
     const ids=lessonSittings(ix,lessonId)[sitting]||[], r=rng(seed),steps=[];let typedAdded=false;
+    // Lessons marked warmup open their first sitting with up to three overdue cards from earlier lessons (spaced review).
+    const lesson=ix.lessonById.get(lessonId);
+    if(lesson&&lesson.warmup&&sitting===0){const own=new Set((lesson.items||[]).map(x=>x.id));const due=dueItems(s,dayKey()).filter(id=>!own.has(id)&&ix.items.has(id)&&!ix.assessmentItems.has(id)&&quizzable(ix.items.get(id))&&!['pairs','sort'].includes(ix.items.get(id).kind));for(const id of shuffle(due,r).slice(0,3)){const q=question(ix.items.get(id),r,'review');if(q)steps.push({...q,label:'Warm-up: overdue card'});}}
     for(let i=0;i<ids.length;i++){
       const it=ix.items.get(ids[i]);if(!it)continue;
       if(i===0&&teachable(it))steps.push({...question(it,r,'guess'),label:s.items[it.id]?'Warm-up':'First guess',guess:true});
       if(teachable(it))steps.push({type:'teach',itemId:it.id,kind:it.kind});
       const q=question(it,r,it.transfer?'transfer':'lesson');if(q)steps.push(q);if(!typedAdded&&['word','character'].includes(it.kind)&&!it.transfer){steps.push({type:'romaji',itemId:it.id,kind:it.kind,label:'Write the sound',prompt:'Type the reading in romaji',ja:it.ja,answer:it.romaji,say:it.say,note:it.note||''});typedAdded=true;}
       // Immediate retrieval, separated by another card where possible.
-      if(i>=1){const prev=ix.items.get(ids[i-1]);if(prev&&quizzable(prev))steps.push({...question(prev,r,'review'),retrieval:true});}
+      if(i>=1){const prev=ix.items.get(ids[i-1]);if(prev&&quizzable(prev)&&prev.kind!=='speak')steps.push({...question(prev,r,'review'),retrieval:true});}
     }
     return steps;
   }
