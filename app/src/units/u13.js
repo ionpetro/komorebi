@@ -22,7 +22,7 @@ const sp=(title,risa,cue,ans,say)=>({kind:'speak',mode:'answer',title,prompt:p(r
 const sh=(title,line,say)=>({kind:'speak',mode:'shadow',title,prompt:p(line),answer:p(line),say,transfer:true,src:general,status:'general'});
 const talk=(...a)=>({...lesson(...a),warmup:true});
 const lesson=(n,title,scene,mission,dialogue,items)=>({id:`u13l${n}`,title,scene,mission,dialogue,items:items.map((item,i)=>({id:`u13-${n}-${i+1}`,...item}))});
-const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages · jobs and school · weekends · year-end holidays · scripts and history · festivals · fish · revision exams · levelled exams 1–4 · talk with Risa',lessons:[
+const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages · jobs and school · weekends · year-end holidays · scripts and history · festivals · fish · revision exams · levelled exams 1–4 · talk with Risa · what you missed: phrases, calendar, prices, deshita, polite questions, transport',lessons:[
 
 // Class 1 · Nov 16, 2026 · trial lesson: self-introduction, word order, wa and desu.
 lesson(1,'Class 1 · Watashi wa Ion desu','Your first class with Risa (Nov 16). She asks you to introduce yourself in Japanese.','Say out loud: Watashi wa Ion desu. Girisha-jin desu. Dōzo yoroshiku onegaishimasu. Repeat it until you can say it without looking.',[
@@ -59,6 +59,51 @@ q('When is your birthday?','A new friend asks: お誕生日はいつですか (o
 ['ギリシャ人です。 (Girisha-jin desu.)','That says you are Greek; the question was about your birthday.']],0)
 ]),
 
+// Class 1 · what you missed · from Risa's class notes (Google Doc, read Dec 21): everyday phrases, then calendar and prices.
+lesson(28,'Class 1 · Missed: everyday phrases','From Risa\'s notes for class 1. The small phrases Japanese people say all day: at work, when lost, before eating, coming home.','Say out loud: Otsukaresama desu. Sumimasen, wakarimasen. Daijōbu desu. Then the greetings for morning, afternoon, evening and night.',[
+d('Risa',['お疲れさまです。','おつかれさまです。','Otsukaresama desu.','Hi (thanks for your hard work).']),
+d('You',['お疲れさまです。','おつかれさまです。','Otsukaresama desu.','Hi (you too).']),
+d('Risa',['わかりますか。','わかりますか。','Wakarimasu ka.','Does it make sense?']),
+d('You',['はい、わかりました。','はい、わかりました。','Hai, wakarimashita.','Yes, I understood.'])],[
+w(['お疲れさまです','おつかれさまです','otsukaresama desu','hi / thanks for your hard work (at work)'],['good night','excuse me','welcome home'],'Risa\'s "very useful word". It first praised someone\'s hard work; now you say it like "hi" to anyone at work, any time.'),
+w(['すみません','すみません','sumimasen','excuse me / sorry'],['thank you for the meal','see you tomorrow','I am home'],'Sumimasen gets attention (excuse me), says a light sorry, and even a small thank-you.'),
+w(['わかりました','わかりました','wakarimashita','I understood / got it'],['I do not understand','does it make sense?','are you OK?'],'Wakarimasu ka = does it make sense? Wakarimashita = I understood (the -mashita past).'),
+w(['わかりません','わかりません','wakarimasen','I don\'t understand / I am not sure'],['I understood','is it OK?','I am fine'],'The -masen ending makes it negative: I don\'t understand. Very useful in class.'),
+w(['大丈夫です','だいじょうぶです','daijōbu desu','I am OK / it is fine'],['I am sorry','it is expensive','I am tired'],'Daijōbu desu ka? = are you OK? Daijōbu desu = I am OK. Not OK: daijōbu ja arimasen.'),
+w(['こちらこそ','こちらこそ','kochira koso','likewise / the pleasure is mine'],['nice to meet you','see you later','not at all'],'When someone says dōzo yoroshiku onegaishimasu, answer: kochira koso, dōzo yoroshiku onegaishimasu.'),
+g('Greetings through the day','Risa\'s greeting list. Morning: ohayō gozaimasu. Daytime, and a general hi: konnichiwa. Evening: konbanwa. Going to bed: oyasuminasai. Leaving: sayōnara, or with friends mata ne. Coming home: tadaima (I\'m back), and the family answers okaerinasai (welcome back).',[['おはようございます。','おはようございます。','Ohayō gozaimasu.','Good morning.'],['こんばんは。','こんばんは。','Konbanwa.','Good evening.'],['ただいま。おかえりなさい。','ただいま。おかえりなさい。','Tadaima. Okaerinasai.','I\'m back. Welcome back.']],'It is 8 pm and you walk into a restaurant. What do you say?',['こんばんは (konbanwa)','おはようございます (ohayō gozaimasu)','おやすみなさい (oyasuminasai)'],'こんばんは (konbanwa)','Konbanwa is for the evening. Oyasuminasai is only for going to bed.'),
+c('Itadakimasu and gochisōsama','Class 1','Risa asked what Japanese people say around a meal. Before eating: itadakimasu. After eating: gochisōsama deshita. Both thank the people who made the food and the food itself, and you say them with your hands together.','You have just finished eating at a friend\'s home. What do you say?',['ごちそうさまでした (gochisōsama deshita)','いただきます (itadakimasu)','はじめまして (hajimemashite)'],'ごちそうさまでした (gochisōsama deshita)','Itadakimasu is before the meal; gochisōsama deshita is after.'),
+s(['すみません、わかりません。','すみません、わかりません。','Sumimasen, wakarimasen.','Sorry, I don\'t understand.'],[['すみません','sumimasen'],['わかりません','wakarimasen']],[['わかりました','wakarimashita']],'Sorry first, then the -masen negative: I don\'t understand.'),
+q('Leaving the office','It is 6 pm in a Tokyo office. A colleague stands up, packs her bag and says she is going home.','What do you say to her?',[
+['お疲れさまです。 (Otsukaresama desu.)','The everyday work phrase: thanks for your hard work today.'],
+['おはようございます。 (Ohayō gozaimasu.)','That is good morning.'],
+['いただきます。 (Itadakimasu.)','That is said before eating.']],0),
+sp('Did you get it?',['わかりましたか。','わかりましたか。','Wakarimashita ka.','Did you get it?'],'Say yes, you understood.',['はい、わかりました。','はい、わかりました。','Hai, wakarimashita.','Yes, I understood.'],'Answer with her verb in the same -mashita ending.'),
+sp('Nice to meet you',['どうぞよろしくお願いします。','どうぞよろしくおねがいします。','Dōzo yoroshiku onegaishimasu.','Nice to meet you.'],'Say "likewise, nice to meet you".',['こちらこそ、どうぞよろしくお願いします。','こちらこそ、どうぞよろしくおねがいします。','Kochira koso, dōzo yoroshiku onegaishimasu.','Likewise, nice to meet you.'],'Kochira koso first, then repeat her phrase.')
+]),
+
+lesson(29,'Class 1 · Missed: days, dates and prices','From Risa\'s notes for class 1. The calendar page: days of the week, months, the special dates, big numbers, and asking how much.','Say out loud the seven days from getsuyōbi to nichiyōbi. Then today\'s date: Kyō wa jūni-gatsu ... desu. Then ask: Zenbu de ikura desu ka.',[
+d('Risa',['今日は何月何日ですか。','きょうはなんがつなんにちですか。','Kyō wa nangatsu nannichi desu ka.','What is the date today?']),
+d('You',['十二月二十二日です。','じゅうにがつにじゅうににちです。','Jūni-gatsu nijūni-nichi desu.','It is December 22nd.']),
+d('Risa',['何曜日ですか。','なんようびですか。','Nan-yōbi desu ka.','What day of the week is it?']),
+d('You',['火曜日です。','かようびです。','Kayōbi desu.','It is Tuesday.'])],[
+g('The seven days','Each day is a picture word + yōbi (day of the week): nichi (sun) Sunday, getsu (moon) Monday, ka (fire) Tuesday, sui (water) Wednesday, moku (wood) Thursday, kin (gold) Friday, do (earth) Saturday.',[['月曜日','げつようび','getsuyōbi','Monday'],['水曜日','すいようび','suiyōbi','Wednesday'],['金曜日','きんようび','kin\'yōbi','Friday'],['土曜日','どようび','doyōbi','Saturday']],'Which day is 火曜日 (kayōbi), "fire day"?',['Tuesday','Thursday','Sunday'],'Tuesday','Ka (fire) = Tuesday. Moku (wood) is Thursday and nichi (sun) is Sunday.'),
+w(['月曜日','げつようび','getsuyōbi','Monday'],['Sunday','Friday','the 1st of the month'],'Getsu (moon) + yōbi. Monday, moon day, like in English.'),
+w(['何曜日','なんようび','nan-yōbi','what day of the week'],['what date','what month','what time'],'Nan (what) + yōbi. Ashita wa nan-yōbi desu ka = what day is it tomorrow?'),
+g('Months: number + gatsu','Months are just the number + gatsu: ichi-gatsu (January) to jūni-gatsu (December). Three to watch: April is shi-gatsu (not yon), July is shichi-gatsu (not nana), September is ku-gatsu (not kyū).',[['四月','しがつ','shi-gatsu','April'],['七月','しちがつ','shichi-gatsu','July'],['九月','くがつ','ku-gatsu','September']],'How do you say April?',['しがつ (shi-gatsu)','よんがつ (yon-gatsu)','よっか (yokka)'],'しがつ (shi-gatsu)','April uses shi. Yokka is the 4th of the month, a date.'),
+g('Dates with their own names','Most dates are number + nichi, like sanjū-nichi (30th). But 1 to 10, the 14th, 20th and 24th have their own words: tsuitachi (1st), futsuka (2nd), mikka (3rd), yokka (4th), itsuka (5th), muika (6th), nanoka (7th), yōka (8th), kokonoka (9th), tōka (10th), jūyokka (14th), hatsuka (20th), nijūyokka (24th).',[['一日','ついたち','tsuitachi','the 1st'],['二十日','はつか','hatsuka','the 20th'],['十四日','じゅうよっか','jūyokka','the 14th']],'How do you say "January 1st"?',['いちがつついたち (ichi-gatsu tsuitachi)','いちがついちにち (ichi-gatsu ichi-nichi)','ついたちいちがつ (tsuitachi ichi-gatsu)'],'いちがつついたち (ichi-gatsu tsuitachi)','The 1st is tsuitachi, and the month comes first.'),
+w(['二十日','はつか','hatsuka','the 20th (of the month)'],['20 people','the 2nd','20 years old'],'The 20th has its own word: hatsuka. The 2nd is futsuka.'),
+s(['今日は何月何日ですか。','きょうはなんがつなんにちですか。','Kyō wa nangatsu nannichi desu ka.','What is the date today?'],[['今日','kyō'],['は','wa'],['何月','nangatsu'],['何日','nannichi'],['です','desu'],['か','ka']],[['何曜日','nan-yōbi']],'What month (nangatsu), what day (nannichi), then desu ka.'),
+g('Big numbers: hyaku, sen, man','100 = hyaku, 1,000 = sen, 10,000 = man. Japanese counts big numbers in groups of 10,000: 20,000 is ni-man, 100,000 is jū-man (ten man), 1,000,000 is hyaku-man (a hundred man).',[['一万','いちまん','ichi-man','10,000'],['十万','じゅうまん','jū-man','100,000'],['百万','ひゃくまん','hyaku-man','1,000,000']],'How do you say 10,000?',['いちまん (ichi-man)','じゅうせん (jū-sen)','ひゃくせん (hyaku-sen)'],'いちまん (ichi-man)','10,000 has its own word, man. Ten sen is not used.'),
+w(['いくらですか','いくらですか','ikura desu ka','how much is it?'],['how many people?','what time is it?','where is it?'],'Ikura = how much (money). At the till: zenbu de ikura desu ka? = how much altogether?'),
+q('At the supermarket','You put three things on the counter and ask: 全部でいくらですか (zenbu de ikura desu ka — how much altogether?). The cashier says: 千五百円です (sen-gohyaku en desu).','How much do you pay?',[
+['1,500 yen','Sen (1,000) + gohyaku (500) = 1,500.'],
+['15,000 yen','That would be ichi-man gosen en.'],
+['500 yen','Gohyaku alone is 500; sen in front adds 1,000.']],0),
+sp('Tomorrow',['明日は何曜日ですか。','あしたはなんようびですか。','Ashita wa nan-yōbi desu ka.','What day is it tomorrow?'],'Say it is Wednesday.',['水曜日です。','すいようびです。','Suiyōbi desu.','It is Wednesday.'],'Sui (water) + yōbi + desu.'),
+sp('Yesterday\'s date',['昨日は何月何日でしたか。','きのうはなんがつなんにちでしたか。','Kinō wa nangatsu nannichi deshita ka.','What was the date yesterday?'],'Say it was December 21st.',['十二月二十一日でした。','じゅうにがつにじゅういちにちでした。','Jūni-gatsu nijūichi-nichi deshita.','It was December 21st.'],'Yesterday is past, so deshita, not desu.')
+]),
+
 // Class 2 · Nov 22, 2026 · the four verb endings, then the core particles.
 lesson(3,'Class 2 · Four verb endings','Your second class with Risa (Nov 22). She asks what you did today.','Say out loud: ikimasu, ikimashita, ikimasen, ikimasen deshita. Then tell Risa about your day: Kyōkai ni ikimashita. Sore kara bābekyū o shimashita.',[
 d('Risa',['今日は何をしましたか。','きょうはなにをしましたか。','Kyō wa nani o shimashita ka.','What did you do today?']),
@@ -92,6 +137,28 @@ q('Me too','At a meetup in Tokyo, someone says: 私はギリシャ人です (wat
 ['私もギリシャ人です。 (Watashi mo Girisha-jin desu.)','Mo replaces wa and means "I am too".'],
 ['私をギリシャ人です。 (Watashi o Girisha-jin desu.)','O marks the object of an action. It does not work with desu here.'],
 ['私はギリシャ人ですか。 (Watashi wa Girisha-jin desu ka.)','Ka makes this a question: "Am I Greek?"']],0)
+]),
+
+// Class 2 · what you missed · from Risa's notes: the past of desu, kore wa nan desu ka, doko kara, polite vs casual.
+lesson(30,'Class 2 · Missed: was, wasn\'t, and what is this','From Risa\'s notes for class 2. Desu has four endings too, just like -masu. Plus "what is this?" and how polite to be.','Say out loud: desu, deshita, ja arimasen, ja arimasen deshita. Then: Kore wa nan desu ka. Bōrupen desu.',[
+d('Risa',['昨日は日曜日でしたか。','きのうはにちようびでしたか。','Kinō wa nichiyōbi deshita ka.','Was yesterday Sunday?']),
+d('You',['いいえ、日曜日じゃありませんでした。','いいえ、にちようびじゃありませんでした。','Iie, nichiyōbi ja arimasen deshita.','No, it wasn\'t Sunday.']),
+d('Risa',['これは何ですか。','これはなんですか。','Kore wa nan desu ka.','What is this?']),
+d('You',['ボールペンです。','ボールペンです。','Bōrupen desu.','It is a ballpoint pen.'])],[
+g('Desu has four endings','Risa\'s table: desu (is), deshita (was), ja arimasen (is not), ja arimasen deshita (was not). It works like -masu, -mashita, -masen, -masen deshita for verbs. Ja arimasen deshita is just ja arimasen + deshita.',[['学生でした。','がくせいでした。','Gakusei deshita.','I was a student.'],['日本人じゃありません。','にほんじんじゃありません。','Nihon-jin ja arimasen.','I am not Japanese.'],['休みじゃありませんでした。','やすみじゃありませんでした。','Yasumi ja arimasen deshita.','It was not a day off.']],'How do you say "It was not a pen"?',['ペンじゃありませんでした (pen ja arimasen deshita)','ペンじゃありません (pen ja arimasen)','ペンでした (pen deshita)'],'ペンじゃありませんでした (pen ja arimasen deshita)','Not + past: ja arimasen deshita. Ja arimasen alone is present.'),
+w(['でした','でした','deshita','was / were (polite)'],['is not','will be','did not'],'Deshita is the past of desu: Kinō wa nichiyōbi deshita = yesterday was Sunday.'),
+w(['じゃありませんでした','じゃありませんでした','ja arimasen deshita','was not'],['is not','was','did'],'Ja arimasen (is not) + deshita (past) = was not. More polite: dewa arimasen deshita.'),
+w(['これ','これ','kore','this (thing here)'],['that person','here','what'],'Kore = this, the thing near you. Kore wa nan desu ka = what is this?'),
+s(['これは何ですか。','これはなんですか。','Kore wa nan desu ka.','What is this?'],[['これ','kore'],['は','wa'],['何','nan'],['です','desu'],['か','ka']],[['を','o']],'Topic (kore) + wa, then the question word where the answer will go.'),
+sp('What is this?',['これは何ですか。','これはなんですか。','Kore wa nan desu ka.','What is this?'],'She is holding a ballpoint pen. Say what it is.',['ボールペンです。','ボールペンです。','Bōrupen desu.','It is a ballpoint pen.'],'Just the thing + desu. No need to repeat kore wa.'),
+s(['どこから来ましたか。','どこからきましたか。','Doko kara kimashita ka.','Where did you come from?'],[['どこ','doko'],['から','kara'],['来ました','kimashita'],['か','ka']],[['に','ni']],'Doko (where) + kara (from) + kimashita (came) + ka.'),
+q('Was it a day off?','Risa asks: 昨日は休みでしたか (kinō wa yasumi deshita ka — was yesterday a day off?). You worked all day.','What do you answer?',[
+['いいえ、休みじゃありませんでした。 (Iie, yasumi ja arimasen deshita.)','No + was not: ja arimasen deshita.'],
+['いいえ、休みじゃありません。 (Iie, yasumi ja arimasen.)','That is present: "it is not a day off". Yesterday needs the past.'],
+['はい、休みでした。 (Hai, yasumi deshita.)','That says yes, it was a day off, but you worked.']],0),
+g('Polite, neutral, casual','Risa showed one question three ways. Very polite, for a nice place: O-tearai wa doko desu ka. Normal polite: Toire wa doko desu ka. With friends: Toire doko? Dropping wa and desu ka makes it casual.',[['お手洗いはどこですか。','おてあらいはどこですか。','O-tearai wa doko desu ka.','Where is the restroom? (formal)'],['トイレどこ？','トイレどこ？','Toire doko?','Where\'s the loo? (casual)']],'You are at a client dinner in a smart restaurant. Which do you use?',['お手洗いはどこですか (o-tearai wa doko desu ka)','トイレどこ？ (toire doko?)','どこトイレ (doko toire)'],'お手洗いはどこですか (o-tearai wa doko desu ka)','With clients, choose the most polite version.'),
+w(['ベルギー人','ベルギーじん','Berugī-jin','a Belgian person'],['a Bulgarian person','a Brazilian person','a German person'],'From class 2: Berugī (Belgium) + jin. Country + jin works for any country.'),
+sp('Where from?',['どこから来ましたか。','どこからきましたか。','Doko kara kimashita ka.','Where did you come from?'],'Say you came from Greece.',['ギリシャから来ました。','ギリシャからきました。','Girisha kara kimashita.','I came from Greece.'],'Swap doko for Girisha. Keep kara and kimashita.')
 ]),
 
 // Class 3 · Nov 25, 2026 · question words, time words, imasu vs arimasu, counting people and ages.
@@ -177,6 +244,29 @@ q('Looking for a pen','At a shop in Tokyo you want to ask if they have ballpoint
 ['ボールペンさんですか。 (Bōrupen-san desu ka.)','San is a title for people. This asks "Are you Mr. Ballpoint Pen?"']],0)
 ]),
 
+// Class 3 · what you missed · from Risa's notes: ima, school words, anata, polite age, 8 kids.
+lesson(31,'Class 3 · Missed: now, school and polite questions','From Risa\'s notes for class 3. Now (ima), school words, why Japanese avoid "anata", and asking an age politely.','Say out loud: Ima, Atene desu. Watashi wa nijūnana-sai desu. Then ask politely: O-ikutsu desu ka.',[
+d('Risa',['今どこですか。','いまどこですか。','Ima doko desu ka.','Where are you now?']),
+d('You',['アテネです。','アテネです。','Atene desu.','I am in Athens.']),
+d('Risa',['おいくつですか。','おいくつですか。','O-ikutsu desu ka.','How old are you? (polite)']),
+d('You',['二十七歳です。','にじゅうななさいです。','Nijūnana-sai desu.','I am 27.'])],[
+w(['今','いま','ima','now'],['today','tomorrow','yesterday'],'Ima = now. Kyō = today. Ima doko desu ka = where are you now?'),
+w(['学校','がっこう','gakkō','school'],['student','teacher','company'],'Gakkō = school (the place). Gakusei = a student. Seito = a pupil at school.'),
+g('Gakusei, seito, gakkō','From Risa\'s notes: gakusei is a student, especially at university (Tōkyō daigaku no gakusei). Seito is a pupil in a school class. Gakkō is the school itself.',[['大学の学生です。','だいがくのがくせいです。','Daigaku no gakusei desu.','I am a university student.'],['子供は学校に行きました。','こどもはがっこうにいきました。','Kodomo wa gakkō ni ikimashita.','The child went to school.']],'Which word is the place?',['学校 (gakkō)','学生 (gakusei)','生徒 (seito)'],'学校 (gakkō)','Gakkō is the building. Gakusei and seito are people.'),
+sp('Where are you now?',['今どこですか。','いまどこですか。','Ima doko desu ka.','Where are you now?'],'Say you are in Athens.',['アテネです。','アテネです。','Atene desu.','I am in Athens.'],'The place + desu is enough.'),
+s(['子供は学校に行きました。','こどもはがっこうにいきました。','Kodomo wa gakkō ni ikimashita.','The child went to school.'],[['子供','kodomo'],['は','wa'],['学校','gakkō'],['に','ni'],['行きました','ikimashita']],[['を','o']],'Ni marks where you go. Went = ikimashita.'),
+g('Two readings for 4 and 7','Risa wrote both: 4 is shi or yon, 7 is shichi or nana. For ages and most counting, use yon and nana: yon-sai (4 years old), jūnana-sai (17), nijūnana-sai (27).',[['十七歳','じゅうななさい','jūnana-sai','17 years old'],['四人','よにん','yo-nin','four people']],'How do you say 17 years old?',['じゅうななさい (jūnana-sai)','じゅうしちにち (jūshichi-nichi)','ななじゅうさい (nanajū-sai)'],'じゅうななさい (jūnana-sai)','Jū + nana + sai. Jūshichi-nichi is the 17th, and nanajū-sai is 70.'),
+w(['二十七歳','にじゅうななさい','nijūnana-sai','27 years old'],['72 years old','27 people','the 27th'],'Your age until Dec 30. Then: nijūhas-sai (28).'),
+sp('Your age',['おいくつですか。','おいくつですか。','O-ikutsu desu ka.','How old are you?'],'Say you are 27.',['二十七歳です。','にじゅうななさいです。','Nijūnana-sai desu.','I am 27.'],'Nijū (20) + nana (7) + sai.'),
+w(['アテネ','アテネ','Atene','Athens'],['Athena (the goddess)','Greece','Austin'],'Foreign place names are katakana. Ima Atene desu = I am in Athens now.'),
+g('Careful with anata','Anata means "you", but Japanese people rarely say it to someone\'s face: it can sound cold or too direct. Use the person\'s name + san instead, or leave "you" out.',[['リサさんは何をしますか。','リサさんはなにをしますか。','Risa-san wa nani o shimasu ka.','What will you (Risa) do?']],'How do you ask Risa what she is doing this weekend?',['リサさんは週末何をしますか (Risa-san wa shūmatsu nani o shimasu ka)','あなたは週末何をしますか (anata wa shūmatsu nani o shimasu ka)','あなたさんは週末何をしますか (anata-san wa ...)'],'リサさんは週末何をしますか (Risa-san wa shūmatsu nani o shimasu ka)','Name + san is the natural "you". Anata is not wrong but sounds distant.'),
+q('A client\'s age','At dinner, an older Japanese client mentions his grandson\'s birthday. You want to ask the grandson\'s age.','Which question is polite?',[
+['おいくつですか。 (O-ikutsu desu ka.)','The polite way to ask an age.'],
+['何歳？ (Nan-sai?)','Casual; fine with friends, too short for a client.'],
+['何人ですか。 (Nan-nin desu ka.)','That asks how many people.']],0),
+sp('Eight kids',['何人子供がいますか。','なんにんこどもがいますか。','Nan-nin kodomo ga imasu ka.','How many children do you have?'],'Answer like the joke in class: you have eight kids.',['八人子供がいます。','はちにんこどもがいます。','Hachi-nin kodomo ga imasu.','I have eight kids.'],'Number + nin, then kodomo ga imasu: people take imasu.')
+]),
+
 // Class 4 · Dec 9, 2026 · students and jobs, の (of), も (also), weekend plans, またね.
 lesson(9,'Class 4 · Students, games and weekends','Your fourth class with Risa (Dec 9), from Athens. She asks about your work, your hobbies and your weekend.','Say out loud: Tōkyō daigaku no gakusei desu. Jobu Mashīn no shain desu. Konshūmatsu nani o shimasu ka. Watashi mo gēmu o shimasu. Mata ne!',[
 d('Risa',['今週末何をしますか。','こんしゅうまつなにをしますか。','Konshūmatsu nani o shimasu ka.','What are you doing this weekend?']),
@@ -240,6 +330,27 @@ q('End of class','Class with Risa is over. She waves goodbye, and you will see h
 ['どうぞよろしくお願いします。 (Dōzo yoroshiku onegaishimasu.)','You say this when you first meet or start working together, not as a goodbye.'],
 ['またね！ (Mata ne!)','A warm "see you soon" for someone you will see again, the goodbye Risa uses.'],
 ['こんにちは。 (Konnichiwa.)','This is hello, not goodbye.']],1)
+]),
+
+// Class 4 · what you missed · from Risa's notes: isha, polite "who is that?", Saturday/Sunday + ni, yoru gohan, soshite.
+lesson(32,'Class 4 · Missed: who is that, and your Saturday','From Risa\'s notes for class 4. Asking who someone is (politely or not), the weekend days, dinner, and joining two sentences with soshite.','Say Risa\'s long sentence out loud: Watashi wa doyōbi ni Nyūyōku de kazoku to yoru gohan ni ikimasu. Soshite, nichiyōbi ni kyōkai ni ikimasu.',[
+d('Risa',['今週末何をしますか。','こんしゅうまつなにをしますか。','Konshūmatsu nani o shimasu ka.','What are you doing this weekend?']),
+d('You',['土曜日に家族と夜ご飯に行きます。','どようびにかぞくとよるごはんにいきます。','Doyōbi ni kazoku to yoru gohan ni ikimasu.','On Saturday I am going to dinner with my family.']),
+d('You',['そして、日曜日に教会に行きます。','そして、にちようびにきょうかいにいきます。','Soshite, nichiyōbi ni kyōkai ni ikimasu.','And on Sunday I am going to church.'])],[
+w(['医者','いしゃ','isha','doctor'],['teacher','company employee','student'],'Isha = doctor. When talking to or about one, people say o-isha-san.'),
+w(['土曜日','どようび','doyōbi','Saturday'],['Sunday','Tuesday','the weekend'],'Do (earth) + yōbi. Sunday is nichiyōbi.'),
+w(['夜ご飯','よるごはん','yoru gohan','dinner'],['breakfast','lunch','a snack'],'Yoru (night) + gohan (meal, rice) = dinner. To go out for dinner: yoru gohan ni ikimasu.'),
+g('Who is that person?','Risa showed two ways. Polite: Ano kata wa donata desu ka (kata = person, donata = who, both polite). Casual: Ano hito wa dare desu ka. Ano = that, over there.',[['あの方はどなたですか。','あのかたはどなたですか。','Ano kata wa donata desu ka.','Who is that person? (polite)'],['あの人はだれですか。','あのひとはだれですか。','Ano hito wa dare desu ka.','Who is that person? (casual)']],'At a business event, how do you ask who someone is?',['あの方はどなたですか (ano kata wa donata desu ka)','あの人はだれ？ (ano hito wa dare?)','あの方はだれ (ano kata wa dare)'],'あの方はどなたですか (ano kata wa donata desu ka)','Kata and donata go together for the polite version.'),
+w(['あの方','あのかた','ano kata','that person (polite)'],['this person','that thing','over there'],'Kata is a polite word for person. Hito is the everyday one.'),
+g('One long sentence','Risa\'s order for a long sentence: who (wa), when (ni), where (de), with whom (to), where to (ni), then the verb at the end. You can leave out pieces, but the verb stays last.',[['私は土曜日にニューヨークで家族と夜ご飯に行きます。','わたしはどようびにニューヨークでかぞくとよるごはんにいきます。','Watashi wa doyōbi ni Nyūyōku de kazoku to yoru gohan ni ikimasu.','On Saturday I will go to dinner with my family in New York.']],'Where does ikimasu go?',['At the very end','Right after watashi wa','Before kazoku to'],'At the very end','In Japanese the verb is always last.'),
+s(['土曜日に家族と夜ご飯に行きます。','どようびにかぞくとよるごはんにいきます。','Doyōbi ni kazoku to yoru gohan ni ikimasu.','On Saturday I am going to dinner with my family.'],[['土曜日','doyōbi'],['に','ni'],['家族','kazoku'],['と','to'],['夜ご飯','yoru gohan'],['に','ni'],['行きます','ikimasu']],[['で','de']],'When (ni), with whom (to), what for (ni), verb last.'),
+sp('Are you a doctor?',['お医者さんですか。','おいしゃさんですか。','O-isha-san desu ka.','Are you a doctor?'],'Say no, you are a software engineer.',['いいえ、ソフトウェアエンジニアです。','いいえ、ソフトウェアエンジニアです。','Iie, sofutowea enjinia desu.','No, I am a software engineer.'],'Your job, from Risa\'s notes, is a katakana word.'),
+w(['そして','そして','soshite','and (starting a new sentence)'],['but','because','or'],'Soshite joins two sentences: ... ikimasu. Soshite, ... ikimasu. Sore kara means "and then", in time order.'),
+q('At a conference','At a conference in Tokyo, you see an older man talking to your client. You ask your Japanese colleague who he is.','What do you ask?',[
+['あの方はどなたですか。 (Ano kata wa donata desu ka.)','Polite person (kata) + polite who (donata).'],
+['あなたはだれですか。 (Anata wa dare desu ka.)','That asks your colleague who they are.'],
+['あの人はだれ？ (Ano hito wa dare?)','Casual. Fine with a friend, not at work.']],0),
+sp('This weekend',['今週末何をしますか。','こんしゅうまつなにをしますか。','Konshūmatsu nani o shimasu ka.','What are you doing this weekend?'],'Saturday: dinner with family. Then, with soshite: Sunday, church.',['土曜日に家族と夜ご飯に行きます。そして、日曜日に教会に行きます。','どようびにかぞくとよるごはんにいきます。そして、にちようびにきょうかいにいきます。','Doyōbi ni kazoku to yoru gohan ni ikimasu. Soshite, nichiyōbi ni kyōkai ni ikimasu.','On Saturday I go to dinner with family. And on Sunday I go to church.'],'Two sentences joined with soshite, each with its day + ni.')
 ]),
 
 // Class 5 · Dec 16, 2026 · 年末年始, 会います vs 見ます, で / に / と, 過ごします; then three culture lessons
@@ -316,6 +427,27 @@ q('At the sushi counter','At a sushi counter in Tokyo, the chef looks at you. Yo
 ['鮭をお願いします。 (Sake o onegaishimasu.)','Sake is salmon, not mackerel.'],
 ['鯖をお願いします。 (Saba o onegaishimasu.)','Saba = mackerel, and o-negaishimasu makes it a polite request.'],
 ['しらすをお願いします。 (Shirasu o onegaishimasu.)','Shirasu is whitebait, the tiny young fish.']],1)
+]),
+
+// Class 5 · what you missed · from Risa's notes: で for transport, nani de, nen (year), kōritsuteki.
+lesson(33,'Class 5 · Missed: by car, by plane','From Risa\'s notes for class 5. で has a second job: "by" a car, a train or a plane. Plus years, and the word for efficient.','Say out loud: Kazoku no uchi ni nani de ikimasu ka. Kuruma de ikimasu. Then: Nisen-nijūnana-nen ni Nihon ni ikimasu.',[
+d('Risa',['家族のうちに何で行きますか。','かぞくのうちになにでいきますか。','Kazoku no uchi ni nani de ikimasu ka.','How are you getting to your family\'s home?']),
+d('You',['車で行きます。','くるまでいきます。','Kuruma de ikimasu.','I am going by car.'])],[
+w(['車','くるま','kuruma','car'],['train','plane','bicycle'],'Kuruma = car. By car = kuruma de.'),
+w(['飛行機','ひこうき','hikōki','plane'],['car','train','ship'],'Hikōki = plane. By plane = hikōki de. Train is densha.'),
+g('で = by (transport)','In class 5 Risa showed で doing a second job. After a place it means "at": uchi de (at home). After a vehicle it means "by": kuruma de (by car), densha de (by train). To ask how: nani de ikimasu ka?',[['車で行きます。','くるまでいきます。','Kuruma de ikimasu.','I go by car.'],['電車で行きます。','でんしゃでいきます。','Densha de ikimasu.','I go by train.']],'How do you say "I go by plane"?',['飛行機で行きます (hikōki de ikimasu)','飛行機に行きます (hikōki ni ikimasu)','飛行機を行きます (hikōki o ikimasu)'],'飛行機で行きます (hikōki de ikimasu)','The vehicle takes で. Hikōki ni ikimasu would mean going to the plane.'),
+g('で twice in one day','Both jobs of で can be in one sentence: where you do something, and how you get there. Ryōshin no uchi de sugoshimasu = I spend it at my parents\' home. Kuruma de ikimasu = I go by car.',[['両親のうちで過ごします。','りょうしんのうちですごします。','Ryōshin no uchi de sugoshimasu.','I spend it at my parents\' home.']],'In 車で行きます (kuruma de ikimasu), what does で mean?',['by (the car)','at (the car)','to (the car)'],'by (the car)','After a vehicle, で means by.'),
+s(['家族のうちに車で行きます。','かぞくのうちにくるまでいきます。','Kazoku no uchi ni kuruma de ikimasu.','I am going to my family\'s home by car.'],[['家族','kazoku'],['の','no'],['うち','uchi'],['に','ni'],['車','kuruma'],['で','de'],['行きます','ikimasu']],[['を','o']],'Where to (ni), how (de), verb last.'),
+w(['年','ねん','nen','year'],['month','day','week'],'Nen = year. Years are number + nen: nisen-nijūnana-nen = 2027. Nenmatsu = the end of the year.'),
+w(['二〇二七年','にせんにじゅうななねん','nisen-nijūnana-nen','the year 2027'],['2007','27 years old','the 27th'],'Ni-sen (2,000) + nijūnana (27) + nen. The year you plan to visit Japan.'),
+w(['効率的','こうりつてき','kōritsuteki','efficient'],['expensive','difficult','polite'],'From class 5. Kōritsuteki desu = it is efficient. Handy at work.'),
+q('How are you getting there?','Risa asks: 何で行きますか (nani de ikimasu ka) about your trip to Japan.','Which answer fits?',[
+['飛行機で行きます。 (Hikōki de ikimasu.)','By plane: the vehicle + で.'],
+['日本で行きます。 (Nihon de ikimasu.)','Nihon is where, not how. Where to would be Nihon ni.'],
+['友達と行きます。 (Tomodachi to ikimasu.)','That says who with, not how.']],0),
+sp('How will you get there?',['家族のうちに何で行きますか。','かぞくのうちになにでいきますか。','Kazoku no uchi ni nani de ikimasu ka.','How are you getting to your family\'s home?'],'Say by car.',['車で行きます。','くるまでいきます。','Kuruma de ikimasu.','I am going by car.'],'Swap nani for kuruma. Keep de ikimasu.'),
+sp('Japan in 2027',['二〇二七年に日本に行きますか。','にせんにじゅうななねんににほんにいきますか。','Nisen-nijūnana-nen ni Nihon ni ikimasu ka.','Are you going to Japan in 2027?'],'Say yes, by plane.',['はい、飛行機で行きます。','はい、ひこうきでいきます。','Hai, hikōki de ikimasu.','Yes, I am going by plane.'],'Hai, then how (hikōki de), then the verb.'),
+sh('Shadow: the holidays',['年末年始は両親のうちで過ごします。車で行きます。','ねんまつねんしはりょうしんのうちですごします。くるまでいきます。','Nenmatsu nenshi wa ryōshin no uchi de sugoshimasu. Kuruma de ikimasu.','Over the holidays I stay at my parents\' home. I am going by car.'],'Two で: at the home, and by car.')
 ]),
 
 // Review exams · Dec 17, 2026 · revision of everything from classes 1–5, question-first (no new material).
@@ -743,5 +875,9 @@ sp('Going to Japan',['日本に行きますか。','にほんにいきますか�
 ['です、イオン。 (Desu, Ion.)','Desu belongs at the end, not the start.'],
 ['イオンです。 (Ion desu.)','Name + desu: short and polite. Watashi wa is clear from the situation.'],
 ['イオンを。 (Ion o.)','を (o) marks an object; it does not state who you are.']],1)}]};
+// Group the lessons by class for the lesson list. Each class: its own lessons, then a "Missed" lesson
+// built from Risa's shared class notes (Google Doc "トライアルレッスン (Ioannisさん)"). Ids never change, so progress is kept.
+const GROUPS=[['Class 1 · Nov 16',[1,2,28,29]],['Class 2 · Nov 22',[3,4,30]],['Class 3 · Nov 25',[5,6,7,8,31]],['Class 4 · Dec 9',[9,10,11,32]],['Class 5 · Dec 16',[12,13,14,15,33]],['Exams',[16,17,18,19,20,21,22]],['Talk with Risa',[23,24,25,26,27]]];
+{const byN=new Map(unit.lessons.map(l=>[Number(l.id.slice(4)),l]));const out=[];for(const [group,ns] of GROUPS)for(const n of ns){const l=byN.get(n);if(!l)throw new Error('u13: no lesson '+n);l.group=group;out.push(l);byN.delete(n);}if(byN.size)throw new Error('u13: lesson missing from GROUPS: '+[...byN.keys()].join(', '));unit.lessons=out;}
 if(typeof KOMOREBI_UNITS!=='undefined')KOMOREBI_UNITS.push(unit);if(typeof module!=='undefined')module.exports=unit;
 })();
