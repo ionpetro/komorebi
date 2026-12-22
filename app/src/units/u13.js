@@ -22,7 +22,7 @@ const sp=(title,risa,cue,ans,say)=>({kind:'speak',mode:'answer',title,prompt:p(r
 const sh=(title,line,say)=>({kind:'speak',mode:'shadow',title,prompt:p(line),answer:p(line),say,transfer:true,src:general,status:'general'});
 const talk=(...a)=>({...lesson(...a),warmup:true});
 const lesson=(n,title,scene,mission,dialogue,items)=>({id:`u13l${n}`,title,scene,mission,dialogue,items:items.map((item,i)=>({id:`u13-${n}-${i+1}`,...item}))});
-const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages · jobs and school · weekends · year-end holidays · scripts and history · festivals · fish · revision exams · levelled exams 1–4 · talk with Risa · what you missed: phrases, calendar, prices, deshita, polite questions, transport',lessons:[
+const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages · jobs and school · weekends · year-end holidays · scripts and history · festivals · fish · revision exams · levelled exams 1–4 · talk with Risa · what you missed: phrases, calendar, prices, deshita, polite questions, transport · this and that · asking the way · describing words · Tokyo and Osaka',lessons:[
 
 // Class 1 · Nov 16, 2026 · trial lesson: self-introduction, word order, wa and desu.
 lesson(1,'Class 1 · Watashi wa Ion desu','Your first class with Risa (Nov 16). She asks you to introduce yourself in Japanese.','Say out loud: Watashi wa Ion desu. Girisha-jin desu. Dōzo yoroshiku onegaishimasu. Repeat it until you can say it without looking.',[
@@ -448,6 +448,115 @@ q('How are you getting there?','Risa asks: 何で行きますか (nani de ikimas
 sp('How will you get there?',['家族のうちに何で行きますか。','かぞくのうちになにでいきますか。','Kazoku no uchi ni nani de ikimasu ka.','How are you getting to your family\'s home?'],'Say by car.',['車で行きます。','くるまでいきます。','Kuruma de ikimasu.','I am going by car.'],'Swap nani for kuruma. Keep de ikimasu.'),
 sp('Japan in 2027',['二〇二七年に日本に行きますか。','にせんにじゅうななねんににほんにいきますか。','Nisen-nijūnana-nen ni Nihon ni ikimasu ka.','Are you going to Japan in 2027?'],'Say yes, by plane.',['はい、飛行機で行きます。','はい、ひこうきでいきます。','Hai, hikōki de ikimasu.','Yes, I am going by plane.'],'Hai, then how (hikōki de), then the verb.'),
 sh('Shadow: the holidays',['年末年始は両親のうちで過ごします。車で行きます。','ねんまつねんしはりょうしんのうちですごします。くるまでいきます。','Nenmatsu nenshi wa ryōshin no uchi de sugoshimasu. Kuruma de ikimasu.','Over the holidays I stay at my parents\' home. I am going by car.'],'Two で: at the home, and by car.')
+]),
+
+// Class 6 · Dec 22, 2026 · from the class recording and Risa's notes: kore/sore/are, kono/sono/ano, koko/soko/asoko, polite dochira, floors, first adjectives, Tokyo.
+lesson(34,'Class 6 · This, that and that over there','Your sixth class with Risa (Dec 22). You are at a restaurant in Osaka and want to know what everything is.','Point at three things on your table and ask out loud: Kore wa nan desu ka. Then: Kono tabemono wa nan desu ka. Kono nomimono wa nan desu ka.',[
+d('You',['すみません。この食べ物は何ですか。','すみません。このたべものはなんですか。','Sumimasen. Kono tabemono wa nan desu ka.','Excuse me. What is this food?']),
+d('Risa',['これはたこ焼きです。','これはたこやきです。','Kore wa takoyaki desu.','This is takoyaki.']),
+d('You',['あの飲み物は何ですか。','あののみものはなんですか。','Ano nomimono wa nan desu ka.','What is that drink over there?']),
+d('Risa',['あれはお茶です。','あれはおちゃです。','Are wa ocha desu.','That is green tea.'])],[
+w(['食べ物','たべもの','tabemono','food'],['a drink','a restaurant','breakfast'],'Tabe (eat) + mono (thing) = a thing to eat. The verb is tabemasu.'),
+w(['飲み物','のみもの','nomimono','a drink'],['food','water','a cup'],'Nomi (drink) + mono (thing) = a thing to drink. The verb is nomimasu: no-mi, not no-me.'),
+w(['お茶','おちゃ','ocha','green tea'],['water','black tea','alcohol'],'Ocha is green tea. Water is mizu, black tea is kōcha.'),
+w(['水','みず','mizu','water'],['green tea','coffee','ice'],'Mizu = water. At a restaurant: Mizu o onegaishimasu.'),
+g('Kore, sore, are: how far is it?','Three words by distance. これ (kore) = this, near me. それ (sore) = that, near you. あれ (are) = that over there, far from both of us. They stand alone, so wa comes right after: kore wa, sore wa, are wa.',[['これはたこ焼きです。','これはたこやきです。','Kore wa takoyaki desu.','This is takoyaki.'],['それは何ですか。','それはなんですか。','Sore wa nan desu ka.','What is that (near you)?'],['あれはコンビニです。','あれはコンビニです。','Are wa konbini desu.','That over there is a convenience store.']],'The cup is in Risa\'s hand, not yours. Which word do you use for it?',['それ (sore)','これ (kore)','あれ (are)'],'それ (sore)','Near the person you are talking to = sore.'),
+g('Kono + noun','When you name the thing, kore changes to この (kono): kono tabemono = this food. In the same way sono (that, near you) and ano (that over there). Kore wa = this is. Kono tabemono wa = this food is.',[['この食べ物は何ですか。','このたべものはなんですか。','Kono tabemono wa nan desu ka.','What is this food?'],['あの人は誰ですか。','あのひとはだれですか。','Ano hito wa dare desu ka.','Who is that person?']],'Fill in: ＿飲み物は何ですか (__ nomimono wa nan desu ka, "What is this drink?").',['この (kono)','これ (kore)','ここ (koko)'],'この (kono)','A noun follows (nomimono), so kono. Kore stands alone.'),
+s(['この食べ物は何ですか。','このたべものはなんですか。','Kono tabemono wa nan desu ka.','What is this food?'],[['この','kono'],['食べ物','tabemono'],['は','wa'],['何','nan'],['ですか','desu ka']],[['これ','kore']],'Do not drop nan. It is the question itself: ... wa nan desu ka.'),
+w(['本日','ほんじつ','honjitsu','today (business word)'],['yesterday (business word)','now','tomorrow'],'Everyday: kyō. In formal business talk: honjitsu. Yesterday is kinō, and in business sakujitsu.'),
+q('Today, yesterday, now','Risa asks how you say "today" in everyday Japanese.','Which word is it?',[
+['昨日 (kinō)','Kinō is yesterday.'],
+['今日 (kyō)','Kyō is today. Written "now" + "day".'],
+['今 (ima)','Ima is now. Today adds "day": kyō.']],1),
+q('At the restaurant','Someone at the next table, far from you and the waiter, has a dish that looks great. You want to know what it is.','What do you ask the waiter?',[
+['あの食べ物は何ですか。 (Ano tabemono wa nan desu ka.)','Far from both of you = ano, and a noun follows.'],
+['この食べ物は何ですか。 (Kono tabemono wa nan desu ka.)','Kono is for something near you.'],
+['あれ食べ物は何ですか。 (Are tabemono wa nan desu ka.)','Are stands alone. Before a noun it becomes ano.']],0),
+sp('What is this?',['これは何ですか。','これはなんですか。','Kore wa nan desu ka.','What is this?'],'It is takoyaki. Tell Risa.',['これはたこ焼きです。','これはたこやきです。','Kore wa takoyaki desu.','This is takoyaki.'],'Swap nan for the answer and drop ka.'),
+sp('Ask about the drink',['どうぞ。','どうぞ。','Dōzo.','Here you are.'],'The waiter puts a drink in front of you. Ask what this drink is.',['この飲み物は何ですか。','こののみものはなんですか。','Kono nomimono wa nan desu ka.','What is this drink?'],'Kono + nomimono + wa nan desu ka.')
+]),
+
+lesson(35,'Class 6 · Where is the restroom?','Still in class 6. Risa shows you the place words, and how to ask the way politely: to a stranger, in a shop, in an office.','Say it three times, slowly: Sumimasen, o-tearai wa dochira desu ka.',[
+d('You',['すみません、お手洗いはどちらですか。','すみません、おてあらいはどちらですか。','Sumimasen, o-tearai wa dochira desu ka.','Excuse me, where is the restroom?']),
+d('Staff',['あちらです。','あちらです。','Achira desu.','It is over there.']),
+d('You',['二階ですか。','にかいですか。','Ni-kai desu ka.','Is it on the 2nd floor?']),
+d('Staff',['はい、二階です。','はい、にかいです。','Hai, ni-kai desu.','Yes, the 2nd floor.'])],[
+g('Koko, soko, asoko','The same ko, so, a pattern as kore, sore, are, now for places. ここ (koko) = here. そこ (soko) = there, near you. あそこ (asoko) = over there. And どこ (doko) = where?',[['ここはレストランです。','ここはレストランです。','Koko wa resutoran desu.','This place is a restaurant.'],['コンビニはあそこです。','コンビニはあそこです。','Konbini wa asoko desu.','The convenience store is over there.']],'Which word means "over there", far from both of you?',['あそこ (asoko)','そこ (soko)','ここ (koko)'],'あそこ (asoko)','A- is the far one: are, ano, asoko.'),
+w(['どちら','どちら','dochira','where, which way (polite)'],['who (polite)','when','how much'],'The polite version of doko. Staff also answer with the polite set: kochira, sochira, achira.'),
+w(['こちら','こちら','kochira','here, this way (polite)'],['over there (polite)','where (polite)','there, near you (polite)'],'Koko becomes kochira. You already know it from kochira koso.'),
+w(['コンビニ','コンビニ','konbini','convenience store'],['shopping mall','restroom','train station'],'Short for "convenience store". Japanese loves to cut long English words.'),
+g('Four ways to ask, casual to polite','Konbini doko? = to friends only. Konbini wa doko? = casual. Konbini wa doko desu ka? = polite, fine almost anywhere. Konbini wa dochira desu ka? = formal, good for offices and strangers. Just "toire?" on its own is too rude to ask the way.',[['コンビニはどこですか。','コンビニはどこですか。','Konbini wa doko desu ka.','Where is the convenience store?'],['お手洗いはどちらですか。','おてあらいはどちらですか。','O-tearai wa dochira desu ka.','Where is the restroom? (formal)']],'You are visiting a client\'s office. Which is best?',['お手洗いはどちらですか。 (O-tearai wa dochira desu ka.)','トイレどこ？ (Toire doko?)','トイレはどこ？ (Toire wa doko?)'],'お手洗いはどちらですか。 (O-tearai wa dochira desu ka.)','O-tearai and dochira are the formal pair. Risa called this one perfect.'),
+s(['コンビニはどちらですか。','コンビニはどちらですか。','Konbini wa dochira desu ka.','Where is the convenience store? (polite)'],[['コンビニ','konbini'],['は','wa'],['どちら','dochira'],['ですか','desu ka']],[['何','nan'],['こちら','kochira']],'Thing + wa + where + desu ka. The question word sits in the middle, before desu ka.'),
+w(['一階','いっかい','ik-kai','1st floor (ground floor)'],['2nd floor','basement','one person'],'Floors are number + kai. The 1st squeezes: ik-kai. Then ni-kai, san-kai (many people say san-gai). In Japan the ground floor is already the 1st.'),
+w(['地下','ちか','chika','underground, basement'],['the top floor','the exit','the 1st floor'],'Basement floors: chika ik-kai (B1), chika ni-kai (B2). Food halls are often there.'),
+q('Asking a stranger','On a street in Tokyo you need a restroom. A man of about 40 walks past.','What do you say?',[
+['トイレ？ (Toire?)','One word alone sounds rude to a stranger.'],
+['すみません、お手洗いはどちらですか。 (Sumimasen, o-tearai wa dochira desu ka.)','Sumimasen first, then the formal question.'],
+['すみません、お手洗いは何ですか。 (Sumimasen, o-tearai wa nan desu ka.)','Nan asks what it is, not where.']],1),
+sp('Is it over there?',['お手洗いはあちらです。','おてあらいはあちらです。','O-tearai wa achira desu.','The restroom is over there.'],'You are not sure you heard. Point and check politely: is it over there?',['あちらですか。','あちらですか。','Achira desu ka.','Is it over there?'],'Just add ka.'),
+sp('Which floor?',['いらっしゃいませ。','いらっしゃいませ。','Irasshaimase.','Welcome.'],'You are in a department store. Say excuse me, then politely ask where the restaurant is.',['すみません、レストランはどちらですか。','すみません、レストランはどちらですか。','Sumimasen, resutoran wa dochira desu ka.','Excuse me, where is the restaurant?'],'Sumimasen, thing + wa dochira desu ka.'),
+sh('Shadow: the formal question',['すみません、お手洗いはどちらですか。','すみません、おてあらいはどちらですか。','Sumimasen, o-tearai wa dochira desu ka.','Excuse me, where is the restroom?'],'O- makes the word polite. Tearai is literally "hand washing".')
+]),
+
+lesson(36,'Class 6 · Delicious, fast, beautiful','Still in class 6. You ask Risa for describing words, and make your first sentences with "very" and "looks".','Describe three things near you out loud: Totemo oishii desu. Totemo hayai desu. Totemo kirei desu.',[
+d('You',['新幹線は速いですか。','しんかんせんははやいですか。','Shinkansen wa hayai desu ka.','Is the shinkansen fast?']),
+d('Risa',['はい、とても速いです。','はい、とてもはやいです。','Hai, totemo hayai desu.','Yes, it is very fast.']),
+d('You',['このたこ焼きはおいしそうです。','このたこやきはおいしそうです。','Kono takoyaki wa oishisō desu.','This takoyaki looks delicious.'])],[
+w(['おいしい','おいしい','oishii','delicious, tasty'],['beautiful','fast','spicy'],'Oishii desu = it is delicious. Said during the meal, it always pleases the cook.'),
+w(['速い','はやい','hayai','fast'],['slow','cheap','far'],'Hayai = fast. Its opposite is osoi, slow.'),
+w(['遅い','おそい','osoi','slow'],['fast','dirty','small'],'Osoi describes something slow. To ask someone to go slowly, the word is yukkuri.'),
+w(['きれい','きれい','kirei','beautiful, clean'],['dirty','delicious','ugly'],'One word for both beautiful and clean. The opposite of clean is kitanai, dirty.'),
+w(['とても','とても','totemo','very'],['a little','slowly','always'],'Goes right before the describing word: totemo oishii, totemo kirei.'),
+s(['新幹線はとても速いです。','しんかんせんはとてもはやいです。','Shinkansen wa totemo hayai desu.','The shinkansen is very fast.'],[['新幹線','shinkansen'],['は','wa'],['とても','totemo'],['速い','hayai'],['です','desu']],[['おいしい','oishii']],'Thing + wa + totemo + describing word + desu.'),
+g('Two families of describing words','Japanese has い-adjectives and な-adjectives. い-adjectives end in a written い: oishii, hayai, osoi, kitanai. きれい sounds like one, but it is a な-adjective (its kanji, 綺麗, hides the i). Before a noun: kitanai heya (a dirty room), but kirei na heya (a clean room). Risa will do more next class.',[['汚い部屋です。','きたないへやです。','Kitanai heya desu.','It is a dirty room.'],['きれいな部屋です。','きれいなへやです。','Kirei na heya desu.','It is a clean room.']],'How do you say "a clean room"?',['きれいな部屋 (kirei na heya)','きれい部屋 (kirei heya)','きれいの部屋 (kirei no heya)'],'きれいな部屋 (kirei na heya)','Kirei is a na-adjective, so na goes before the noun.'),
+g('-sō: it looks...','Before you have tasted it, it only looks delicious. Take off the last い and add そう (sō): oishii → oishisō (looks delicious), hayai → hayasō (looks fast). Risa showed it with kirei too, but when you can see that something is beautiful, people simply say kirei desu.',[['おいしそうです。','おいしそうです。','Oishisō desu.','It looks delicious.'],['速そうです。','はやそうです。','Hayasō desu.','It looks fast.']],'The food arrives. You have not tried it yet. What do you say?',['おいしそう！ (Oishisō!)','おいしい！ (Oishii!)','おいしいそう！ (Oishiisō!)'],'おいしそう！ (Oishisō!)','Drop the last i, then add sō. Oishii is for when you are already eating.'),
+g('Donna or nan no?','どんな (donna) asks what something is like: sweet, bitter, sparkling. なんの (nan no) asks what kind it is: cola, tea, juice. Donna nomimono desu ka? = What is this drink like?',[['どんな食べ物ですか。','どんなたべものですか。','Donna tabemono desu ka.','What is this food like?'],['なんの飲み物ですか。','なんののみものですか。','Nan no nomimono desu ka.','What kind of drink is it?']],'You want to know if a drink is sweet or bitter. What do you ask?',['どんな飲み物ですか。 (Donna nomimono desu ka.)','どこの飲み物ですか。 (Doko no nomimono desu ka.)','誰の飲み物ですか。 (Dare no nomimono desu ka.)'],'どんな飲み物ですか。 (Donna nomimono desu ka.)','Donna = what is it like. Doko no asks where it is from, dare no whose it is.'),
+q('First bite','You take your first bite of takoyaki. It is great.','What do you say?',[
+['とてもおいしいです。 (Totemo oishii desu.)','You are tasting it now, so oishii, with totemo for very.'],
+['おいしそうです。 (Oishisō desu.)','That is for food you have not tasted yet.'],
+['とても速いです。 (Totemo hayai desu.)','Hayai means fast.']],0),
+sp('Is it good?',['おいしいですか。','おいしいですか。','Oishii desu ka.','Is it tasty?'],'Say yes, it is very delicious.',['はい、とてもおいしいです。','はい、とてもおいしいです。','Hai, totemo oishii desu.','Yes, it is very delicious.'],'Hai, totemo + oishii desu.'),
+sp('It looks good',['これはたこ焼きです。','これはたこやきです。','Kore wa takoyaki desu.','This is takoyaki.'],'You have not tried it yet. Say it looks delicious.',['おいしそうです。','おいしそうです。','Oishisō desu.','It looks delicious.'],'Oishii loses its last i: oishi + sō.')
+]),
+
+lesson(37,'Class 6 culture · Takoyaki, Tokyo and the bullet train','Still in class 6. Risa opens the map and shows you around: her favorite food from Osaka, huge malls, Odaiba, the fish market and the shinkansen.','Pick two places from this lesson for your 2027 trip and say: Tōkyō ni ikimasu. Then ask out loud: Toyosu wa dochira desu ka.',[
+d('You',['たこ焼きは何ですか。','たこやきはなんですか。','Takoyaki wa nan desu ka.','What is takoyaki?']),
+d('Risa',['大阪の食べ物です。とてもおいしいです。','おおさかのたべものです。とてもおいしいです。','Ōsaka no tabemono desu. Totemo oishii desu.','It is a food from Osaka. It is very tasty.']),
+d('You',['おいしそうですね。','おいしそうですね。','Oishisō desu ne.','It looks delicious.'])],[
+w(['たこ焼き','たこやき','takoyaki','octopus balls (from Osaka)'],['grilled fish','a rice ball','fried noodles'],'Tako (octopus) + yaki (grilled). Batter balls with a piece of octopus inside.'),
+w(['新幹線','しんかんせん','shinkansen','bullet train'],['subway','airport','bus'],'Written "new main line". By shinkansen = shinkansen de.'),
+w(['部屋','へや','heya','room'],['house','floor','door'],'Kirei na heya = a clean room. Kitanai heya = a dirty room.'),
+cs('Takoyaki, the taste of Osaka','Class 6','たこ焼き (takoyaki) are balls of batter with a piece of octopus inside, turned in a round-holed iron pan until crisp outside and soft inside. They are grilled in a little oil, not deep-fried. The usual story credits Endō Tomekichi, a street vendor who started selling them in Osaka in 1935. His shop, Aizuya, is still open and serves them the old way, without sauce.','https://en.wikipedia.org/wiki/Takoyaki','What is inside takoyaki?',['Octopus','Shrimp','Cheese'],'Octopus','Tako is octopus, yaki is grilled.'),
+cs('A mall the size of a town','Class 6','You asked Risa about big department stores. In Saitama, just north of Tokyo, it is AEON LakeTown in Koshigaya: three connected malls with about 700 shops, often called the largest mall in Japan. It opened in 2008. In central Tokyo the shopping is spread over whole neighborhoods instead, such as Shibuya (the Hikarie tower) and Harajuku, famous for young fashion.','https://matcha-jp.com/en/25792','Where is AEON LakeTown?',['In Saitama, near Tokyo','In Osaka','In Shibuya'],'In Saitama, near Tokyo','Koshigaya is a city in Saitama, the prefecture north of Tokyo.'),
+cs('Why is the Statue of Liberty in Tokyo?','Class 6','On the map you spotted a Statue of Liberty in Odaiba, the island of malls and sea views in Tokyo Bay. In class it came up as a gift from America, but the story is French. In 1998 Paris lent Tokyo its own Statue of Liberty for the Year of France in Japan. People loved it so much that a copy, about 11 meters tall, went up for good in 2000. The giant Unicorn Gundam robot Risa showed you also stood in Odaiba, from 2017 until its display ended in August 2026.','https://www.gotokyo.org/en/spot/363/index.html','Which country\'s friendship with Japan does the Odaiba statue mark?',['France','The United States','Greece'],'France','Paris lent its statue in 1998, and the copy stayed.'),
+cs('Toyosu, Tokyo\'s fish market','Class 6','Risa first said Tsukiji, then corrected herself: 豊洲 (Toyosu). She was right. The famous wholesale fish market moved from Tsukiji to Toyosu in October 2018. Visitors watch the early-morning tuna auction there from behind glass or from a deck. The outer market in Tsukiji, with its small food stalls, stayed where it was.','https://en.wikipedia.org/wiki/Toyosu_Market','Where is Tokyo\'s big wholesale fish market now?',['Toyosu','Tsukiji','Harajuku'],'Toyosu','It moved from Tsukiji in October 2018.'),
+cs('The shinkansen','Class 6','The first 新幹線 (shinkansen) ran between Tokyo and Osaka on October 1, 1964, days before the Tokyo Olympics. Today the fastest ones reach 320 km/h in the north of Japan. As Risa said, inside it is so quiet that you hardly notice the speed. When one passes through a station without stopping, you certainly do.','https://en.wikipedia.org/wiki/Shinkansen','Which two cities did the first shinkansen connect?',['Tokyo and Osaka','Tokyo and Sapporo','Osaka and Nagasaki'],'Tokyo and Osaka','The Tōkaidō line opened on October 1, 1964.'),
+s(['新幹線で大阪に行きます。','しんかんせんでおおさかにいきます。','Shinkansen de Ōsaka ni ikimasu.','I am going to Osaka by shinkansen.'],[['新幹線','shinkansen'],['で','de'],['大阪','Ōsaka'],['に','ni'],['行きます','ikimasu']],[['を','o'],['は','wa']],'By what (de), where to (ni), verb last. These two get mixed up often, so say it twice.'),
+q('Planning your trip','A friend in Tokyo asks how you are getting to Osaka: 何で行きますか (nani de ikimasu ka).','What do you say?',[
+['新幹線に行きます。 (Shinkansen ni ikimasu.)','Ni marks where you are going, so this says you are going to the train.'],
+['新幹線で行きます。 (Shinkansen de ikimasu.)','De after a vehicle = by.'],
+['新幹線を行きます。 (Shinkansen o ikimasu.)','O marks an object, and ikimasu does not take one here.']],1)
+]),
+
+// Class 6 practice · speaking, aimed at what slipped in class (kyō/kinō, a missing nan) and in the answer log (word order, ni/de, o/ga).
+talk(38,'Class 6 practice · Say it out loud','Speaking practice on class 6, plus the small words that trip you up. Risa takes you out for food in Osaka.','Without looking: ask what a food is, ask where the restroom is, and say the food is very tasty.',[
+d('Risa',['今日はどこに行きますか。','きょうはどこにいきますか。','Kyō wa doko ni ikimasu ka.','Where are you going today?']),
+d('You',['今日は大阪に行きます。','きょうはおおさかにいきます。','Kyō wa Ōsaka ni ikimasu.','Today I am going to Osaka.'])],[
+sp('Today',['今日はどこに行きますか。','きょうはどこにいきますか。','Kyō wa doko ni ikimasu ka.','Where are you going today?'],'Say: today I am going to Osaka.',['今日は大阪に行きます。','きょうはおおさかにいきます。','Kyō wa Ōsaka ni ikimasu.','Today I am going to Osaka.'],'Kyō is today, kinō is yesterday. Where to takes ni.'),
+sp('Yesterday',['昨日は何をしましたか。','きのうはなにをしましたか。','Kinō wa nani o shimashita ka.','What did you do yesterday?'],'Say you ate takoyaki yesterday.',['昨日はたこ焼きを食べました。','きのうはたこやきをたべました。','Kinō wa takoyaki o tabemashita.','Yesterday I ate takoyaki.'],'What you eat takes o. Yesterday, so -mashita.'),
+sp('By what?',['何で行きますか。','なにでいきますか。','Nani de ikimasu ka.','How are you getting there?'],'Say you are going by shinkansen.',['新幹線で行きます。','しんかんせんでいきます。','Shinkansen de ikimasu.','I am going by shinkansen.'],'Vehicle + de.'),
+sp('What is that?',['どうぞ。','どうぞ。','Dōzo.','Here you are.'],'Point at the food in front of you. Ask what this food is.',['この食べ物は何ですか。','このたべものはなんですか。','Kono tabemono wa nan desu ka.','What is this food?'],'Keep the nan: wa nan desu ka.'),
+sp('What is it like?',['これはコーラです。','これはコーラです。','Kore wa kōra desu.','This is cola.'],'You have never tried it. Ask what kind of drink it is like (sweet? bitter?).',['どんな飲み物ですか。','どんなのみものですか。','Donna nomimono desu ka.','What is this drink like?'],'Donna = what is it like.'),
+sp('Before the first bite',['たこ焼きです。どうぞ。','たこやきです。どうぞ。','Takoyaki desu. Dōzo.','It is takoyaki. Go ahead.'],'Say it looks delicious, then the phrase before eating.',['おいしそうです。いただきます。','おいしそうです。いただきます。','Oishisō desu. Itadakimasu.','It looks delicious. Itadakimasu.'],'Looks = oishisō. Then itadakimasu.'),
+sp('Do you like it?',['たこ焼きが好きですか。','たこやきがすきですか。','Takoyaki ga suki desu ka.','Do you like takoyaki?'],'Say yes, you like takoyaki. It is very tasty.',['はい、たこ焼きが好きです。とてもおいしいです。','はい、たこやきがすきです。とてもおいしいです。','Hai, takoyaki ga suki desu. Totemo oishii desu.','Yes, I like takoyaki. It is very tasty.'],'What you like takes ga, not o.'),
+sp('Find the restroom',['いらっしゃいませ。','いらっしゃいませ。','Irasshaimase.','Welcome.'],'Ask politely where the restroom is.',['すみません、お手洗いはどちらですか。','すみません、おてあらいはどちらですか。','Sumimasen, o-tearai wa dochira desu ka.','Excuse me, where is the restroom?'],'Sumimasen first. Dochira is the polite doko.'),
+st(['友達と新幹線で大阪に行きました。','ともだちとしんかんせんでおおさかにいきました。','Tomodachi to shinkansen de Ōsaka ni ikimashita.','I went to Osaka by shinkansen with a friend.'],[['友達','tomodachi'],['と','to'],['新幹線','shinkansen'],['で','de'],['大阪','Ōsaka'],['に','ni'],['行きました','ikimashita']],[['の','no'],['を','o']],'With whom (to), by what (de), where to (ni), verb last. No means "of", not "with".'),
+q('Where did it happen?','You want to tell Risa that you ate takoyaki in Osaka.','Which sentence is right?',[
+['大阪にたこ焼きを食べました。 (Ōsaka ni takoyaki o tabemashita.)','Ni is where you go to. Eating happens at a place, so de.'],
+['大阪でたこ焼きを食べました。 (Ōsaka de takoyaki o tabemashita.)','De for where something happens, o for what you ate.'],
+['大阪でたこ焼きが食べました。 (Ōsaka de takoyaki ga tabemashita.)','Ga would make the takoyaki do the eating.']],1),
+sh('Shadow: food in Osaka',['この食べ物は何ですか。とてもおいしいです。','このたべものはなんですか。とてもおいしいです。','Kono tabemono wa nan desu ka. Totemo oishii desu.','What is this food? It is very tasty.'],'Say both in one breath. Tabemono: four short, even beats.'),
+sh('Shadow: slowly, please',['すみません、ゆっくりお願いします。','すみません、ゆっくりおねがいします。','Sumimasen, yukkuri onegaishimasu.','Excuse me, slowly please.'],'Yukkuri = slowly. Hold the small pause before kuri. Useful in every class.')
 ]),
 
 // Review exams · Dec 17, 2026 · revision of everything from classes 1–5, question-first (no new material).
@@ -877,7 +986,7 @@ sp('Going to Japan',['日本に行きますか。','にほんにいきますか�
 ['イオンを。 (Ion o.)','を (o) marks an object; it does not state who you are.']],1)}]};
 // Group the lessons by class for the lesson list. Each class: its own lessons, then a "Missed" lesson
 // built from Risa's shared class notes (Google Doc "トライアルレッスン (Ioannisさん)"). Ids never change, so progress is kept.
-const GROUPS=[['Class 1 · Nov 16',[1,2,28,29]],['Class 2 · Nov 22',[3,4,30]],['Class 3 · Nov 25',[5,6,7,8,31]],['Class 4 · Dec 9',[9,10,11,32]],['Class 5 · Dec 16',[12,13,14,15,33]],['Exams',[16,17,18,19,20,21,22]],['Talk with Risa',[23,24,25,26,27]]];
+const GROUPS=[['Class 1 · Nov 16',[1,2,28,29]],['Class 2 · Nov 22',[3,4,30]],['Class 3 · Nov 25',[5,6,7,8,31]],['Class 4 · Dec 9',[9,10,11,32]],['Class 5 · Dec 16',[12,13,14,15,33]],['Class 6 · Dec 22',[34,35,36,37,38]],['Exams',[16,17,18,19,20,21,22]],['Talk with Risa',[23,24,25,26,27]]];
 {const byN=new Map(unit.lessons.map(l=>[Number(l.id.slice(4)),l]));const out=[];for(const [group,ns] of GROUPS)for(const n of ns){const l=byN.get(n);if(!l)throw new Error('u13: no lesson '+n);l.group=group;out.push(l);byN.delete(n);}if(byN.size)throw new Error('u13: lesson missing from GROUPS: '+[...byN.keys()].join(', '));unit.lessons=out;}
 if(typeof KOMOREBI_UNITS!=='undefined')KOMOREBI_UNITS.push(unit);if(typeof module!=='undefined')module.exports=unit;
 })();
