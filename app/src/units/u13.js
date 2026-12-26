@@ -17,10 +17,12 @@ const q=(title,scene,prompt,options,answer)=>({kind:'scenario',title,scene,q:pro
 const st=(a,tiles,distractors,say)=>({...s(a,tiles,distractors,say),transfer:true});
 const wt=(a,distractors,say)=>({...w(a,distractors,say),transfer:true});
 // Talk with Risa. sp: Risa says a line, you answer out loud from an English cue, then compare with the model.
-// sh: shadowing, hear a line and say it right after. talk: a lesson that opens with up to three overdue cards.
+// sh: shadowing, hear a line and say it right after. warm: a lesson that opens with up to three overdue cards
+// (use it for every new class lesson: overdue cards pile up otherwise). talk: the same, for speaking lessons.
 const sp=(title,risa,cue,ans,say)=>({kind:'speak',mode:'answer',title,prompt:p(risa),cue,answer:p(ans),say,transfer:true,src:general,status:'general'});
 const sh=(title,line,say)=>({kind:'speak',mode:'shadow',title,prompt:p(line),answer:p(line),say,transfer:true,src:general,status:'general'});
-const talk=(...a)=>({...lesson(...a),warmup:true});
+const warm=(...a)=>({...lesson(...a),warmup:true});
+const talk=warm;
 const lesson=(n,title,scene,mission,dialogue,items)=>({id:`u13l${n}`,title,scene,mission,dialogue,items:items.map((item,i)=>({id:`u13-${n}-${i+1}`,...item}))});
 const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages · jobs and school · weekends · year-end holidays · scripts and history · festivals · fish · revision exams · levelled exams 1–4 · talk with Risa · what you missed: phrases, calendar, prices, deshita, polite questions, transport · this and that · asking the way · describing words · Tokyo and Osaka',lessons:[
 
@@ -451,7 +453,7 @@ sh('Shadow: the holidays',['年末年始は両親のうちで過ごします。�
 ]),
 
 // Class 6 · Dec 22, 2026 · from the class recording and Risa's notes: kore/sore/are, kono/sono/ano, koko/soko/asoko, polite dochira, floors, first adjectives, Tokyo.
-lesson(34,'Class 6 · This, that and that over there','Your sixth class with Risa (Dec 22). You are at a restaurant in Osaka and want to know what everything is.','Point at three things on your table and ask out loud: Kore wa nan desu ka. Then: Kono tabemono wa nan desu ka. Kono nomimono wa nan desu ka.',[
+warm(34,'Class 6 · This, that and that over there','Your sixth class with Risa (Dec 22). You are at a restaurant in Osaka and want to know what everything is.','Point at three things on your table and ask out loud: Kore wa nan desu ka. Then: Kono tabemono wa nan desu ka. Kono nomimono wa nan desu ka.',[
 d('You',['すみません。この食べ物は何ですか。','すみません。このたべものはなんですか。','Sumimasen. Kono tabemono wa nan desu ka.','Excuse me. What is this food?']),
 d('Risa',['これはたこ焼きです。','これはたこやきです。','Kore wa takoyaki desu.','This is takoyaki.']),
 d('You',['あの飲み物は何ですか。','あののみものはなんですか。','Ano nomimono wa nan desu ka.','What is that drink over there?']),
@@ -476,7 +478,7 @@ sp('What is this?',['これは何ですか。','これはなんですか。','Ko
 sp('Ask about the drink',['どうぞ。','どうぞ。','Dōzo.','Here you are.'],'The waiter puts a drink in front of you. Ask what this drink is.',['この飲み物は何ですか。','こののみものはなんですか。','Kono nomimono wa nan desu ka.','What is this drink?'],'Kono + nomimono + wa nan desu ka.')
 ]),
 
-lesson(35,'Class 6 · Where is the restroom?','Still in class 6. Risa shows you the place words, and how to ask the way politely: to a stranger, in a shop, in an office.','Say it three times, slowly: Sumimasen, o-tearai wa dochira desu ka.',[
+warm(35,'Class 6 · Where is the restroom?','Still in class 6. Risa shows you the place words, and how to ask the way politely: to a stranger, in a shop, in an office.','Say it three times, slowly: Sumimasen, o-tearai wa dochira desu ka.',[
 d('You',['すみません、お手洗いはどちらですか。','すみません、おてあらいはどちらですか。','Sumimasen, o-tearai wa dochira desu ka.','Excuse me, where is the restroom?']),
 d('Staff',['あちらです。','あちらです。','Achira desu.','It is over there.']),
 d('You',['二階ですか。','にかいですか。','Ni-kai desu ka.','Is it on the 2nd floor?']),
@@ -498,7 +500,7 @@ sp('Which floor?',['いらっしゃいませ。','いらっしゃいませ。','
 sh('Shadow: the formal question',['すみません、お手洗いはどちらですか。','すみません、おてあらいはどちらですか。','Sumimasen, o-tearai wa dochira desu ka.','Excuse me, where is the restroom?'],'O- makes the word polite. Tearai is literally "hand washing".')
 ]),
 
-lesson(36,'Class 6 · Delicious, fast, beautiful','Still in class 6. You ask Risa for describing words, and make your first sentences with "very" and "looks".','Describe three things near you out loud: Totemo oishii desu. Totemo hayai desu. Totemo kirei desu.',[
+warm(36,'Class 6 · Delicious, fast, beautiful','Still in class 6. You ask Risa for describing words, and make your first sentences with "very" and "looks".','Describe three things near you out loud: Totemo oishii desu. Totemo hayai desu. Totemo kirei desu.',[
 d('You',['新幹線は速いですか。','しんかんせんははやいですか。','Shinkansen wa hayai desu ka.','Is the shinkansen fast?']),
 d('Risa',['はい、とても速いです。','はい、とてもはやいです。','Hai, totemo hayai desu.','Yes, it is very fast.']),
 d('You',['このたこ焼きはおいしそうです。','このたこやきはおいしそうです。','Kono takoyaki wa oishisō desu.','This takoyaki looks delicious.'])],[
@@ -519,7 +521,7 @@ sp('Is it good?',['おいしいですか。','おいしいですか。','Oishii 
 sp('It looks good',['これはたこ焼きです。','これはたこやきです。','Kore wa takoyaki desu.','This is takoyaki.'],'You have not tried it yet. Say it looks delicious.',['おいしそうです。','おいしそうです。','Oishisō desu.','It looks delicious.'],'Oishii loses its last i: oishi + sō.')
 ]),
 
-lesson(37,'Class 6 culture · Takoyaki, Tokyo and the bullet train','Still in class 6. Risa opens the map and shows you around: her favorite food from Osaka, huge malls, Odaiba, the fish market and the shinkansen.','Pick two places from this lesson for your 2027 trip and say: Tōkyō ni ikimasu. Then ask out loud: Toyosu wa dochira desu ka.',[
+warm(37,'Class 6 culture · Takoyaki, Tokyo and the bullet train','Still in class 6. Risa opens the map and shows you around: her favorite food from Osaka, huge malls, Odaiba, the fish market and the shinkansen.','Pick two places from this lesson for your 2027 trip and say: Tōkyō ni ikimasu. Then ask out loud: Toyosu wa dochira desu ka.',[
 d('You',['たこ焼きは何ですか。','たこやきはなんですか。','Takoyaki wa nan desu ka.','What is takoyaki?']),
 d('Risa',['大阪の食べ物です。とてもおいしいです。','おおさかのたべものです。とてもおいしいです。','Ōsaka no tabemono desu. Totemo oishii desu.','It is a food from Osaka. It is very tasty.']),
 d('You',['おいしそうですね。','おいしそうですね。','Oishisō desu ne.','It looks delicious.'])],[

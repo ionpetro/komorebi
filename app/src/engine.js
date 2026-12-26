@@ -53,7 +53,7 @@ const Engine = (() => {
     for(const [id,day]of entries(raw.assessmentSeen))if(/^u(?:[1-9]|1[0-3])$/.test(id)&&validDay(day))s.assessmentSeen[id]=day;
     if(Array.isArray(raw.assessments))s.assessments=raw.assessments.filter(a=>object(a)&&/^u(?:[1-9]|1[0-3])$/.test(a.unitId)&&validDay(a.at)&&Number.isInteger(a.total)&&a.total>0&&Number.isFinite(Number(a.score))).slice(-100).map(a=>({unitId:a.unitId,at:a.at,score:number(a.score,a.total),total:a.total}));
     if(Array.isArray(raw.log))s.log=raw.log.filter(e=>object(e)&&typeof e.at==='string'&&typeof e.id==='string'&&typeof e.ok==='boolean').slice(-LOG_MAX).map(e=>({at:e.at.slice(0,30),id:e.id.slice(0,40),lesson:typeof e.lesson==='string'?e.lesson.slice(0,40):null,type:typeof e.type==='string'?e.type.slice(0,20):'',mode:typeof e.mode==='string'?e.mode.slice(0,20):'',ok:e.ok,picked:typeof e.picked==='string'?e.picked.slice(0,300):'',answer:typeof e.answer==='string'?e.answer.slice(0,300):'',ms:number(e.ms,36e5)}));
-    if(Array.isArray(raw.sessions))s.sessions=raw.sessions.filter(x=>object(x)&&typeof x.start==='string'&&typeof x.end==='string').slice(-SESSION_MAX).map(x=>({start:x.start.slice(0,30),end:x.end.slice(0,30),mode:typeof x.mode==='string'?x.mode.slice(0,20):'',lesson:typeof x.lesson==='string'?x.lesson.slice(0,40):null,answered:number(x.answered,1000),right:number(x.right,1000),finished:x.finished===true}));
+    if(Array.isArray(raw.sessions))s.sessions=raw.sessions.filter(x=>object(x)&&typeof x.start==='string'&&typeof x.end==='string').slice(-SESSION_MAX).map(x=>({start:x.start.slice(0,30),end:x.end.slice(0,30),mode:typeof x.mode==='string'?x.mode.slice(0,20):'',lesson:typeof x.lesson==='string'?x.lesson.slice(0,40):null,answered:number(x.answered,1000),right:number(x.right,1000),finished:x.finished===true,...(Number.isFinite(x.active)?{active:number(x.active,36e5)}:activeTime(s.log,x))}));
     return s;
   }
   function touchStreak(s,today) {
@@ -173,13 +173,27 @@ const Engine = (() => {
   // Every graded answer is kept on the device (never sent anywhere): what was picked, the right
   // answer, and how long it took. weakSpots() turns it into "what you do not understand yet".
   const LOG_MAX=3000,SESSION_MAX=2000;
+  // A pause longer than this between two answers counts as this long: the phone was put down. (Ion's longest
+  // real pause was just under 3 minutes; the next ones were 10 minutes and 6 hours.)
+  const IDLE_MS=3*6e4;
+  /** The time really spent in a sitting, as {active: ms}: the gaps between its answers in the log, each up to IDLE_MS.
+   *  {} when it cannot be known: classes and listening have no answers, and old answers may have left the log. */
+  function activeTime(log,x){
+    if(x.mode==='class'||x.mode==='listen')return {};
+    const a=Date.parse(x.start),b=Date.parse(x.end);if(!(b>=a))return {};
+    const at=(log||[]).map(e=>Date.parse(e.at)).filter(t=>t>=a&&t<=b).sort((m,n)=>m-n);
+    if(!at.length&&x.answered>0)return {};
+    let ms=0,last=a;for(const t of [...at,b]){ms+=Math.min(IDLE_MS,t-last);last=t;}
+    return {active:Math.min(36e5,Math.round(ms))};
+  }
   /** One study sitting: when it started and ended, what it was, and how it went (finished or quit). For measuring study time. */
-  function logSession(s,x){if(!Array.isArray(s.sessions))s.sessions=[];s.sessions.push({start:x.start,end:x.end||new Date().toISOString(),mode:x.mode||'',lesson:x.lesson||null,answered:Math.max(0,x.answered|0),right:Math.max(0,x.right|0),finished:!!x.finished});if(s.sessions.length>SESSION_MAX)s.sessions.splice(0,s.sessions.length-SESSION_MAX);}
+  function logSession(s,x){if(!Array.isArray(s.sessions))s.sessions=[];const y={start:x.start,end:x.end||new Date().toISOString(),mode:x.mode||'',lesson:x.lesson||null,answered:Math.max(0,x.answered|0),right:Math.max(0,x.right|0),finished:!!x.finished};s.sessions.push({...y,...activeTime(s.log,y)});if(s.sessions.length>SESSION_MAX)s.sessions.splice(0,s.sessions.length-SESSION_MAX);}
 
   // Study time by kind, for the Study tab. Live classes (with a tutor) are logged by hand as sessions
   // with mode "class"; review and mistake rounds count as review; the rest as lessons. Days are local.
   const STUDY_KIND=m=>m==='class'?'class':m==='review'||m==='mistakes'?'review':'lesson';
-  function sessionMinutes(x){return Math.min(60,Math.max(0,(Date.parse(x.end)-Date.parse(x.start))/6e4))||0;}
+  /** Minutes a sitting counts for: its active time if known, otherwise start to end. Never more than 60. */
+  function sessionMinutes(x){const ms=Number.isFinite(x.active)?x.active:Date.parse(x.end)-Date.parse(x.start);return Math.min(60,Math.max(0,ms/6e4))||0;}
   /** Log a live class as a study session: it starts at `hour` local time on `day` and lasts `minutes`. */
   function logClass(s,day,minutes=50,hour=10){const d=parseDay(day);d.setHours(hour,0,0,0);logSession(s,{start:d.toISOString(),end:new Date(d.getTime()+minutes*6e4).toISOString(),mode:'class',finished:true});}
   /** Remove the last class logged on `day` (false if there was none). */
@@ -194,8 +208,8 @@ const Engine = (() => {
       const row=rows.find(w=>day>=w.week&&day<=addDays(w.week,6));if(row)row[k]+=m;
       if(k==='class')out.classes.push({day,minutes:Math.round(m)});}
     out.classes.sort((a,b)=>a.day.localeCompare(b.day));return out;}
-  /** Minutes studied per day (from sessions), capped at 60 min a sitting so a phone left open does not count. */
-  function studyMinutes(s){const out={};for(const x of s.sessions||[]){const ms=Math.min(36e5,Math.max(0,Date.parse(x.end)-Date.parse(x.start)));if(!ms)continue;const d=x.start.slice(0,10);out[d]=(out[d]||0)+ms/6e4;}for(const d in out)out[d]=Math.round(out[d]*10)/10;return out;}
+  /** Minutes studied per day (from sessions). Time with the phone left open does not count: see activeTime. */
+  function studyMinutes(s){const out={};for(const x of s.sessions||[]){const m=sessionMinutes(x);if(!m)continue;const d=x.start.slice(0,10);out[d]=(out[d]||0)+m;}for(const d in out)out[d]=Math.round(out[d]*10)/10;return out;}
   function logAnswer(s,e){if(!Array.isArray(s.log))s.log=[];s.log.push({at:e.at||new Date().toISOString(),id:String(e.id),lesson:e.lesson||null,type:e.type||'',mode:e.mode||'',ok:!!e.ok,picked:String(e.picked??'').slice(0,300),answer:String(e.answer??'').slice(0,300),ms:Math.max(0,Math.round(Number(e.ms)||0))});if(s.log.length>LOG_MAX)s.log.splice(0,s.log.length-LOG_MAX);}
   const PARTICLES=new Set(['wa','ga','o','wo','ni','de','to','kara','mo','no','ka','e','made','ne','yo']);
   const ENDING=/(masu|mashita|masen|deshita|desu|arimasen|ja|dewa)$/;

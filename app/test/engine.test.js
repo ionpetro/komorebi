@@ -79,6 +79,7 @@ test('talk lessons open with at most three overdue cards from other lessons, onl
   assert.ok(first.indexOf(warm[2])<first.findIndex(x=>x.itemId?.startsWith('u13-23-')));
   assert.equal(E.buildLesson(ix,s,'u13l23',7,1).filter(x=>x.label==='Warm-up: overdue card').length,0);
   assert.equal(E.buildLesson(ix,s,'u13l1',7,0).filter(x=>x.label==='Warm-up: overdue card').length,0);
+  for(const id of ['u13l34','u13l35','u13l36','u13l37','u13l38'])assert.equal(E.buildLesson(ix,s,id,7,0).filter(x=>x.label==='Warm-up: overdue card').length,3,id);
   assert.ok(today);
 });
 
@@ -110,18 +111,39 @@ test('answer log: kept on repair, capped, and turned into weak spots', () => {
 test('study sessions: kept on repair and summed into minutes per day', () => {
   const s=E.freshState();
   E.logSession(s,{start:'2026-12-21T18:00:00.000Z',end:'2026-12-21T18:06:30.000Z',mode:'lesson',lesson:'u13l28',answered:12,right:10,finished:true});
-  E.logSession(s,{start:'2026-12-21T20:00:00.000Z',end:'2026-12-21T23:00:00.000Z',mode:'review',answered:3,right:3});
+  E.logSession(s,{start:'2026-12-21T20:00:00.000Z',end:'2026-12-21T23:00:00.000Z',mode:'review',answered:3,right:3}); // its answers are not in the log: capped at 60
   const back=E.repairState(JSON.parse(JSON.stringify(s)));
   assert.equal(back.sessions.length,2);
   assert.equal(back.sessions[0].finished,true);
   assert.deepEqual(E.studyMinutes(back),{'2026-12-21':66.5});
 });
 
+test('study time leaves out long pauses, also for sittings saved before active time existed', () => {
+  const s=E.freshState(),day='2026-12-26T';
+  for(const at of ['07:29:00','07:30:00'])E.logAnswer(s,{at:`${day}${at}.000Z`,id:'u13-1-1',ok:true});
+  // one minute, one minute, then the phone lies open for six hours: 1 + 1 + 3
+  const left={start:`${day}07:28:00.000Z`,end:`${day}13:53:00.000Z`,mode:'mistakes',lesson:null,answered:2,right:2,finished:false};
+  E.logSession(s,left);
+  assert.equal(s.sessions[0].active,5*6e4);
+  assert.deepEqual(E.studyMinutes(s),{'2026-12-26':5});
+  assert.equal(E.studySummary(s,'2026-12-26').total,5);
+  // opened and never answered
+  E.logSession(s,{start:`${day}15:00:00.000Z`,end:`${day}18:00:00.000Z`,mode:'lesson'});
+  assert.equal(s.sessions[1].active,3*6e4);
+  // classes and listening have no answers: they count from start to end
+  E.logSession(s,{start:`${day}19:00:00.000Z`,end:`${day}19:10:00.000Z`,mode:'listen'});
+  assert.equal(E.studyMinutes(s)['2026-12-26'],18);
+  // an older save without active time gets it on repair, and keeps it once the answers leave the log
+  const back=E.repairState({...JSON.parse(JSON.stringify(s)),sessions:[left]});
+  assert.equal(back.sessions[0].active,5*6e4);
+  assert.equal(E.repairState({...back,log:[]}).sessions[0].active,5*6e4);
+});
+
 test('study summary: lessons, reviews and logged classes by week, in local days', () => {
   const s=E.freshState(),at=(day,h,m=0)=>{const d=E.parseDay(day);d.setHours(h,m,0,0);return d.toISOString();};
-  E.logSession(s,{start:at('2026-12-21',9),end:at('2026-12-21',9,12),mode:'lesson',finished:true});
-  E.logSession(s,{start:at('2026-12-21',20),end:at('2026-12-21',20,5),mode:'mistakes',finished:true});
-  E.logSession(s,{start:at('2026-12-15',9),end:at('2026-12-15',11),mode:'lesson',finished:false}); // capped at 60
+  E.logSession(s,{start:at('2026-12-21',9),end:at('2026-12-21',9,12),mode:'lesson',answered:9,finished:true});
+  E.logSession(s,{start:at('2026-12-21',20),end:at('2026-12-21',20,5),mode:'mistakes',answered:9,finished:true});
+  E.logSession(s,{start:at('2026-12-15',9),end:at('2026-12-15',11),mode:'lesson',answered:9,finished:false}); // capped at 60
   E.logClass(s,'2026-12-16');
   const sum=E.studySummary(s,'2026-12-21',2);
   assert.equal(Math.round(sum.today),17);assert.equal(Math.round(sum.week),17);assert.equal(Math.round(sum.total),127);
