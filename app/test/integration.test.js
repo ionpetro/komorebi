@@ -50,3 +50,13 @@ test('held-out tasks never leak into ordinary daily, speed or due-review pools e
  for(const q of [...E.buildDaily(ix,s,'2026-11-03'),...E.buildReview(ix,s,'2026-11-03',8,9999),...E.buildSpeed(ix,s,'2026-11-03',9)])assert.ok(!ix.assessmentItems.has(q.itemId),q.itemId);
  for(const u of units){const qs=E.buildAssessment(ix,s,u.id,18);assert.equal(qs.length,u.assessment.length,u.id);for(const q of qs)assert.ok(ix.assessmentItems.has(q.itemId),q.itemId);}
 });
+
+test('lessons after a live class: every part has a line to say, short, and made of taught words',()=>{
+ const {classLessonProblems}=require('../tools/validate.js');
+ const word=(id,romaji)=>({id,kind:'word',romaji}),say=(id,romaji)=>({id,kind:'speak',mode:'answer',answer:{romaji}});
+ const good={items:[word('a','mizu'),word('b','kudasai'),say('c','Mizu o kudasai.')]};
+ assert.deepEqual(classLessonProblems(good,new Set(['o'])),[]);
+ assert.match(classLessonProblems(good,new Set())[0],/not taught before: o/);
+ assert.match(classLessonProblems({items:[...good.items,...['d','e','f'].map(x=>word(x,x))]},new Set(['o']))[0],/part 2 has no line to say/);
+ assert.match(classLessonProblems({items:[word('a','mizu'),say('b','mizu mizu mizu mizu mizu mizu mizu')]},new Set())[0],/longer than 6/);
+});

@@ -17,12 +17,9 @@ const q=(title,scene,prompt,options,answer)=>({kind:'scenario',title,scene,q:pro
 const st=(a,tiles,distractors,say)=>({...s(a,tiles,distractors,say),transfer:true});
 const wt=(a,distractors,say)=>({...w(a,distractors,say),transfer:true});
 // Talk with Risa. sp: Risa says a line, you answer out loud from an English cue, then compare with the model.
-// sh: shadowing, hear a line and say it right after. warm: a lesson that opens with up to three overdue cards
-// (use it for every new class lesson: overdue cards pile up otherwise). talk: the same, for speaking lessons.
+// sh: shadowing, hear a line and say it right after.
 const sp=(title,risa,cue,ans,say)=>({kind:'speak',mode:'answer',title,prompt:p(risa),cue,answer:p(ans),say,transfer:true,src:general,status:'general'});
 const sh=(title,line,say)=>({kind:'speak',mode:'shadow',title,prompt:p(line),answer:p(line),say,transfer:true,src:general,status:'general'});
-const warm=(...a)=>({...lesson(...a),warmup:true});
-const talk=warm;
 const lesson=(n,title,scene,mission,dialogue,items)=>({id:`u13l${n}`,title,scene,mission,dialogue,items:items.map((item,i)=>({id:`u13-${n}-${i+1}`,...item}))});
 const unit={id:'u13',title:'Lessons',blurb:'Practice what you covered in your live lessons with Risa. A new lesson after each class.',place:'Class with Risa',focus:'Your tutor lessons · self-introduction · word order · verb endings · particles · questions · counting people · numbers and ages · jobs and school · weekends · year-end holidays · scripts and history · festivals · fish · revision exams · levelled exams 1–4 · talk with Risa · what you missed: phrases, calendar, prices, deshita, polite questions, transport · this and that · asking the way · describing words · Tokyo and Osaka',lessons:[
 
@@ -453,7 +450,7 @@ sh('Shadow: the holidays',['年末年始は両親のうちで過ごします。�
 ]),
 
 // Class 6 · Dec 22, 2026 · from the class recording and Risa's notes: kore/sore/are, kono/sono/ano, koko/soko/asoko, polite dochira, floors, first adjectives, Tokyo.
-warm(34,'Class 6 · This, that and that over there','Your sixth class with Risa (Dec 22). You are at a restaurant in Osaka and want to know what everything is.','Point at three things on your table and ask out loud: Kore wa nan desu ka. Then: Kono tabemono wa nan desu ka. Kono nomimono wa nan desu ka.',[
+lesson(34,'Class 6 · This, that and that over there','Your sixth class with Risa (Dec 22). You are at a restaurant in Osaka and want to know what everything is.','Point at three things on your table and ask out loud: Kore wa nan desu ka. Then: Kono tabemono wa nan desu ka. Kono nomimono wa nan desu ka.',[
 d('You',['すみません。この食べ物は何ですか。','すみません。このたべものはなんですか。','Sumimasen. Kono tabemono wa nan desu ka.','Excuse me. What is this food?']),
 d('Risa',['これはたこ焼きです。','これはたこやきです。','Kore wa takoyaki desu.','This is takoyaki.']),
 d('You',['あの飲み物は何ですか。','あののみものはなんですか。','Ano nomimono wa nan desu ka.','What is that drink over there?']),
@@ -478,7 +475,7 @@ sp('What is this?',['これは何ですか。','これはなんですか。','Ko
 sp('Ask about the drink',['どうぞ。','どうぞ。','Dōzo.','Here you are.'],'The waiter puts a drink in front of you. Ask what this drink is.',['この飲み物は何ですか。','こののみものはなんですか。','Kono nomimono wa nan desu ka.','What is this drink?'],'Kono + nomimono + wa nan desu ka.')
 ]),
 
-warm(35,'Class 6 · Where is the restroom?','Still in class 6. Risa shows you the place words, and how to ask the way politely: to a stranger, in a shop, in an office.','Say it three times, slowly: Sumimasen, o-tearai wa dochira desu ka.',[
+lesson(35,'Class 6 · Where is the restroom?','Still in class 6. Risa shows you the place words, and how to ask the way politely: to a stranger, in a shop, in an office.','Say it three times, slowly: Sumimasen, o-tearai wa dochira desu ka.',[
 d('You',['すみません、お手洗いはどちらですか。','すみません、おてあらいはどちらですか。','Sumimasen, o-tearai wa dochira desu ka.','Excuse me, where is the restroom?']),
 d('Staff',['あちらです。','あちらです。','Achira desu.','It is over there.']),
 d('You',['二階ですか。','にかいですか。','Ni-kai desu ka.','Is it on the 2nd floor?']),
@@ -500,7 +497,7 @@ sp('Which floor?',['いらっしゃいませ。','いらっしゃいませ。','
 sh('Shadow: the formal question',['すみません、お手洗いはどちらですか。','すみません、おてあらいはどちらですか。','Sumimasen, o-tearai wa dochira desu ka.','Excuse me, where is the restroom?'],'O- makes the word polite. Tearai is literally "hand washing".')
 ]),
 
-warm(36,'Class 6 · Delicious, fast, beautiful','Still in class 6. You ask Risa for describing words, and make your first sentences with "very" and "looks".','Describe three things near you out loud: Totemo oishii desu. Totemo hayai desu. Totemo kirei desu.',[
+lesson(36,'Class 6 · Delicious, fast, beautiful','Still in class 6. You ask Risa for describing words, and make your first sentences with "very" and "looks".','Describe three things near you out loud: Totemo oishii desu. Totemo hayai desu. Totemo kirei desu.',[
 d('You',['新幹線は速いですか。','しんかんせんははやいですか。','Shinkansen wa hayai desu ka.','Is the shinkansen fast?']),
 d('Risa',['はい、とても速いです。','はい、とてもはやいです。','Hai, totemo hayai desu.','Yes, it is very fast.']),
 d('You',['このたこ焼きはおいしそうです。','このたこやきはおいしそうです。','Kono takoyaki wa oishisō desu.','This takoyaki looks delicious.'])],[
@@ -521,7 +518,7 @@ sp('Is it good?',['おいしいですか。','おいしいですか。','Oishii 
 sp('It looks good',['これはたこ焼きです。','これはたこやきです。','Kore wa takoyaki desu.','This is takoyaki.'],'You have not tried it yet. Say it looks delicious.',['おいしそうです。','おいしそうです。','Oishisō desu.','It looks delicious.'],'Oishii loses its last i: oishi + sō.')
 ]),
 
-warm(37,'Class 6 culture · Takoyaki, Tokyo and the bullet train','Still in class 6. Risa opens the map and shows you around: her favorite food from Osaka, huge malls, Odaiba, the fish market and the shinkansen.','Pick two places from this lesson for your 2027 trip and say: Tōkyō ni ikimasu. Then ask out loud: Toyosu wa dochira desu ka.',[
+lesson(37,'Class 6 culture · Takoyaki, Tokyo and the bullet train','Still in class 6. Risa opens the map and shows you around: her favorite food from Osaka, huge malls, Odaiba, the fish market and the shinkansen.','Pick two places from this lesson for your 2027 trip and say: Tōkyō ni ikimasu. Then ask out loud: Toyosu wa dochira desu ka.',[
 d('You',['たこ焼きは何ですか。','たこやきはなんですか。','Takoyaki wa nan desu ka.','What is takoyaki?']),
 d('Risa',['大阪の食べ物です。とてもおいしいです。','おおさかのたべものです。とてもおいしいです。','Ōsaka no tabemono desu. Totemo oishii desu.','It is a food from Osaka. It is very tasty.']),
 d('You',['おいしそうですね。','おいしそうですね。','Oishisō desu ne.','It looks delicious.'])],[
@@ -541,7 +538,7 @@ q('Planning your trip','A friend in Tokyo asks how you are getting to Osaka: 何
 ]),
 
 // Class 6 practice · speaking, aimed at what slipped in class (kyō/kinō, a missing nan) and in the answer log (word order, ni/de, o/ga).
-talk(38,'Class 6 practice · Say it out loud','Speaking practice on class 6, plus the small words that trip you up. Risa takes you out for food in Osaka.','Without looking: ask what a food is, ask where the restroom is, and say the food is very tasty.',[
+lesson(38,'Class 6 practice · Say it out loud','Speaking practice on class 6, plus the small words that trip you up. Risa takes you out for food in Osaka.','Without looking: ask what a food is, ask where the restroom is, and say the food is very tasty.',[
 d('Risa',['今日はどこに行きますか。','きょうはどこにいきますか。','Kyō wa doko ni ikimasu ka.','Where are you going today?']),
 d('You',['今日は大阪に行きます。','きょうはおおさかにいきます。','Kyō wa Ōsaka ni ikimasu.','Today I am going to Osaka.'])],[
 sp('Today',['今日はどこに行きますか。','きょうはどこにいきますか。','Kyō wa doko ni ikimasu ka.','Where are you going today?'],'Say: today I am going to Osaka.',['今日は大阪に行きます。','きょうはおおさかにいきます。','Kyō wa Ōsaka ni ikimasu.','Today I am going to Osaka.'],'Kyō is today, kinō is yesterday. Where to takes ni.'),
@@ -878,7 +875,7 @@ q('Read the question','A Japanese friend writes: きのう、だれと きょう
 // Talk with Risa · Dec 21, 2026 · speaking practice for classes 1–5. You answer out loud, then grade yourself.
 // Every lesson mixes classes and opens with overdue cards. Extra drills on what Ion missed most:
 // verb endings, particles in a sentence, numbers, dates and counters.
-talk(23,'Talk with Risa 1 · Who you are','Speaking practice. Risa asks about you, like in your first classes. Answer out loud before you look.','Answer every question out loud before you tap. Then tell Risa about yourself in five sentences: name, Greek, age, birthday, job.',[
+lesson(23,'Talk with Risa 1 · Who you are','Speaking practice. Risa asks about you, like in your first classes. Answer out loud before you look.','Answer every question out loud before you tap. Then tell Risa about yourself in five sentences: name, Greek, age, birthday, job.',[
 d('Risa',['今日は話しましょう。','きょうははなしましょう。','Kyō wa hanashimashō.','Today, let\'s talk.']),
 d('You',['はい、お願いします。','はい、おねがいします。','Hai, onegaishimasu.','Yes, please.'])],[
 sp('Your name',['お名前は何ですか。','おなまえはなんですか。','O-namae wa nan desu ka.','What is your name?'],'Tell her your name. No san on your own name.',['イオンです。','イオンです。','Ion desu.','I am Ion.'],'Swap nan for your name and drop ka. Watashi wa is optional here.'),
@@ -898,7 +895,7 @@ sp('Ask her back',['私は日本語の先生です。','わたしはにほんご
 sp('Saying goodbye',['じゃあ、また来週。','じゃあ、またらいしゅう。','Jā, mata raishū.','Well then, see you next week.'],'Say the casual goodbye Risa likes.',['またね！','またね！','Mata ne!','See you soon!'],'Mata ne is warmer than sayōnara for someone you will see again.')
 ]),
 
-talk(24,'Talk with Risa 2 · Did, didn\'t, will','Speaking practice on the four verb endings. Risa asks about yesterday, today and the weekend.','Say ikimasu, ikimashita, ikimasen, ikimasen deshita. Then tell Risa what you did yesterday and what you will do tomorrow.',[
+lesson(24,'Talk with Risa 2 · Did, didn\'t, will','Speaking practice on the four verb endings. Risa asks about yesterday, today and the weekend.','Say ikimasu, ikimashita, ikimasen, ikimasen deshita. Then tell Risa what you did yesterday and what you will do tomorrow.',[
 d('Risa',['昨日は何をしましたか。','きのうはなにをしましたか。','Kinō wa nani o shimashita ka.','What did you do yesterday?']),
 d('You',['友達とゲームをしました。','ともだちとゲームをしました。','Tomodachi to gēmu o shimashita.','I played games with a friend.'])],[
 sp('Yesterday',['昨日は何をしましたか。','きのうはなにをしましたか。','Kinō wa nani o shimashita ka.','What did you do yesterday?'],'Say you played games with a friend.',['友達とゲームをしました。','ともだちとゲームをしました。','Tomodachi to gēmu o shimashita.','I played games with a friend.'],'Yesterday is over: -mashita. と = with.'),
@@ -918,7 +915,7 @@ q('Friday plans','It is Friday. Risa asks: 今週末、何をしますか (konsh
 sp('Today',['今日は何をしましたか。','きょうはなにをしましたか。','Kyō wa nani o shimashita ka.','What did you do today?'],'Say you worked today, and then played games.',['今日は働きました。それからゲームをしました。','きょうははたらきました。それからゲームをしました。','Kyō wa hatarakimashita. Sore kara gēmu o shimashita.','Today I worked. Then I played games.'],'Already happened today: -mashita.')
 ]),
 
-talk(25,'Talk with Risa 3 · Who, where, with whom','Speaking practice on the small words: に, で, と, から, の, も and が. Risa asks about your holidays and your friends.','Say one sentence each with ni, de, to and mo about your year-end holidays.',[
+lesson(25,'Talk with Risa 3 · Who, where, with whom','Speaking practice on the small words: に, で, と, から, の, も and が. Risa asks about your holidays and your friends.','Say one sentence each with ni, de, to and mo about your year-end holidays.',[
 d('Risa',['年末年始は何をしますか。','ねんまつねんしはなにをしますか。','Nenmatsu nenshi wa nani o shimasu ka.','What are you doing over the holidays?']),
 d('You',['家族に会います。','かぞくにあいます。','Kazoku ni aimasu.','I\'m seeing my family.'])],[
 sp('When and whom',['年末年始は何をしますか。','ねんまつねんしはなにをしますか。','Nenmatsu nenshi wa nani o shimasu ka.','What are you doing over the holidays?'],'Say you will see your family on the 31st.',['三十一日に家族に会います。','さんじゅういちにちにかぞくにあいます。','Sanjūichi-nichi ni kazoku ni aimasu.','I will see my family on the 31st.'],'Two に: a point in time, and the person you meet.'),
@@ -938,7 +935,7 @@ q('Fish in Greece too','You want to tell Risa that in Greece you eat fish too.',
 sp('Going where?',['どこに行きますか。','どこにいきますか。','Doko ni ikimasu ka.','Where are you going?'],'Say you are going to Tokyo with a friend.',['友達と東京に行きます。','ともだちととうきょうにいきます。','Tomodachi to Tōkyō ni ikimasu.','I am going to Tokyo with a friend.'],'With whom (と), where to (に), verb last.')
 ]),
 
-talk(26,'Talk with Risa 4 · Numbers, dates and people','Speaking practice on the numbers that tripped you up: people, ages, and dates with special readings.','Count people out loud from hitori to jū-nin. Then say three dates: your birthday, March 3 and May 5.',[
+lesson(26,'Talk with Risa 4 · Numbers, dates and people','Speaking practice on the numbers that tripped you up: people, ages, and dates with special readings.','Count people out loud from hitori to jū-nin. Then say three dates: your birthday, March 3 and May 5.',[
 d('Risa',['何人いますか。','なんにんいますか。','Nan-nin imasu ka.','How many people are there?']),
 d('You',['二人います。','ふたりいます。','Futari imasu.','There are two of us.'])],[
 sp('Two of you',['何人いますか。','なんにんいますか。','Nan-nin imasu ka.','How many people are there?'],'There are two of you.',['二人います。','ふたりいます。','Futari imasu.','There are two of us.'],'Two people is futari, and people take imasu.'),
@@ -958,7 +955,7 @@ q('A friend\'s birthday','Risa asks when your friend\'s birthday is. It is Decem
 ['みっか じゅうにがつです。 (Mikka jūni-gatsu desu.)','Month first, then the day.']],0)
 ]),
 
-talk(27,'Talk with Risa 5 · A whole conversation','Speaking practice mixing everything from classes 1 to 5, like a real class: Risa jumps from topic to topic.','Have the whole conversation out loud without looking: introduce yourself, your job, your holidays, last weekend, food.',[
+lesson(27,'Talk with Risa 5 · A whole conversation','Speaking practice mixing everything from classes 1 to 5, like a real class: Risa jumps from topic to topic.','Have the whole conversation out loud without looking: introduce yourself, your job, your holidays, last weekend, food.',[
 d('Risa',['はじめまして。リサです。','はじめまして。リサです。','Hajimemashite. Risa desu.','Nice to meet you. I am Risa.']),
 d('You',['はじめまして。イオンです。','はじめまして。イオンです。','Hajimemashite. Ion desu.','Nice to meet you. I am Ion.'])],[
 sp('Introduce yourself',['はじめまして。リサです。','はじめまして。リサです。','Hajimemashite. Risa desu.','Nice to meet you. I am Risa.'],'Introduce yourself in three sentences: name, Greek, and the closing phrase.',['私はイオンです。ギリシャ人です。どうぞよろしくお願いします。','わたしはイオンです。ギリシャじんです。どうぞよろしくおねがいします。','Watashi wa Ion desu. Girisha-jin desu. Dōzo yoroshiku onegaishimasu.','I am Ion. I am Greek. Nice to meet you.'],'Watashi wa only once.'),
@@ -986,9 +983,10 @@ sp('Going to Japan',['日本に行きますか。','にほんにいきますか�
 ['です、イオン。 (Desu, Ion.)','Desu belongs at the end, not the start.'],
 ['イオンです。 (Ion desu.)','Name + desu: short and polite. Watashi wa is clear from the situation.'],
 ['イオンを。 (Ion o.)','を (o) marks an object; it does not state who you are.']],1)}]};
+// Every class lesson opens each part with a few overdue cards (warmup); the exams test only their own cards.
 // Group the lessons by class for the lesson list. Each class: its own lessons, then a "Missed" lesson
 // built from Risa's shared class notes (Google Doc "トライアルレッスン (Ioannisさん)"). Ids never change, so progress is kept.
 const GROUPS=[['Class 1 · Nov 16',[1,2,28,29]],['Class 2 · Nov 22',[3,4,30]],['Class 3 · Nov 25',[5,6,7,8,31]],['Class 4 · Dec 9',[9,10,11,32]],['Class 5 · Dec 16',[12,13,14,15,33]],['Class 6 · Dec 22',[34,35,36,37,38]],['Exams',[16,17,18,19,20,21,22]],['Talk with Risa',[23,24,25,26,27]]];
-{const byN=new Map(unit.lessons.map(l=>[Number(l.id.slice(4)),l]));const out=[];for(const [group,ns] of GROUPS)for(const n of ns){const l=byN.get(n);if(!l)throw new Error('u13: no lesson '+n);l.group=group;out.push(l);byN.delete(n);}if(byN.size)throw new Error('u13: lesson missing from GROUPS: '+[...byN.keys()].join(', '));unit.lessons=out;}
+{const byN=new Map(unit.lessons.map(l=>[Number(l.id.slice(4)),l]));const out=[];for(const [group,ns] of GROUPS)for(const n of ns){const l=byN.get(n);if(!l)throw new Error('u13: no lesson '+n);l.group=group;l.warmup=group!=='Exams';out.push(l);byN.delete(n);}if(byN.size)throw new Error('u13: lesson missing from GROUPS: '+[...byN.keys()].join(', '));unit.lessons=out;}
 if(typeof KOMOREBI_UNITS!=='undefined')KOMOREBI_UNITS.push(unit);if(typeof module!=='undefined')module.exports=unit;
 })();

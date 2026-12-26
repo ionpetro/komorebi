@@ -91,6 +91,7 @@ function completeVisibleSitting(h){
     if(html.includes('data-act="lesson-begin"')){h.click('lesson-begin');continue;}
     if(html.includes('data-act="next"')){h.click('next');continue;}
     if(html.includes('id="romaji-form"')){h.submitRomaji('nanji');continue;}
+    if(html.includes('data-act="speak-reveal"')){h.click('speak-reveal');continue;}
     const choice=/data-act="answer" data-value="([^"]*)"/.exec(html);
     if(choice){h.clickData('answer',{value:choice[1].replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"')});continue;}
     const tile=/data-act="add-tile" data-key="(\d+)"/.exec(html);
@@ -117,4 +118,14 @@ test('lesson continuation advances to the second sitting and reveals the dialogu
   assert.match(h.root.innerHTML,/Now make it a conversation/);
   assert.match(h.root.innerHTML,/What time do you get up\?/);
   assert.doesNotMatch(h.root.innerHTML,/data-act="continue-lesson"/);
+});
+
+test('a new line to say on the website: hearing and building it is not graded, saying it alone is',()=>{
+  const h=appHarness(),id='u13-38-1';h.clickData('start-lesson',{id:'u13l38'});h.click('lesson-begin');
+  assert.match(h.root.innerHTML,/Listen, then say it right after/);h.clickData('answer',{value:'got'});h.click('next');
+  assert.match(h.root.innerHTML,/Build the sentence/);
+  h.click('add-tile',Number(/data-act="add-tile" data-key="(\d+)"/.exec(h.root.innerHTML)[1]));h.click('check-tiles');
+  assert.equal(h.state().answered,0);assert.equal(h.state().items[id],undefined);assert.equal(h.state().mistakes[id],undefined);
+  completeVisibleSitting(h);
+  assert.equal(h.state().items[id].right,1);assert.ok(h.state().done.u13l38||h.state().sittings.u13l38===1);
 });

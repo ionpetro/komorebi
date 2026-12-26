@@ -46,7 +46,7 @@ const Engine = (() => {
     for(const key of ['sittings','revisits'])for(const [id,n]of entries(raw[key]))if(Number.isInteger(n)&&n>=0&&n<=20)s[key][id]=n;
     for(const [id,n]of entries(raw.mistakes))if(Number.isFinite(Number(n))&&Number(n)>0)s.mistakes[id]=number(n);
     for(const key of ['items','kanaProgress'])for(const [id,card]of entries(raw[key])){
-      if(object(card)&&Number.isInteger(card.box)&&card.box>=1&&card.box<=6&&validDay(card.due))s[key][id]={box:card.box,due:card.due,right:number(card.right),wrong:number(card.wrong),...(card.run?{run:number(card.run,99)}:{})};
+      if(object(card)&&Number.isInteger(card.box)&&card.box>=1&&card.box<=6&&validDay(card.due))s[key][id]={box:card.box,due:card.due,right:number(card.right),wrong:number(card.wrong),...(card.run?{run:number(card.run,99)}:{}),...(validDay(card.okDay)?{okDay:card.okDay}:{})};
     }
     for(const [day,result]of entries(raw.daily))if(validDay(day)&&object(result)&&Number.isInteger(result.total)&&result.total>0&&Number.isFinite(Number(result.score)))s.daily[day]={score:number(result.score,result.total),total:result.total};
     for(const [id,day]of entries(raw.badges))if(validDay(day))s.badges[id]=day;
@@ -102,27 +102,99 @@ const Engine = (() => {
   function teachable(it){return !it.transfer&&it.kind!=='scenario';}
   function quizzable(it){return it&&it.status!=='unsure'&&KINDS.includes(it.kind);}
   function lessonSittings(ix,lessonId){const lesson=ix.lessonById.get(lessonId);if(!lesson)return[];const items=lesson.items||[],n=Math.ceil(items.length/5),chunks=[];let at=0;for(let i=0;i<n;i++){const size=Math.ceil((items.length-at)/(n-i));chunks.push(items.slice(at,at+size).map(x=>x.id));at+=size;}return chunks;}
+  // ---- From recognising to saying --------------------------------------------------------------
+  // Recognising a word is much easier than saying it, so practice moves toward saying: words are asked from
+  // English once they are known, and a line to say is first heard and built. Why: CONTENT_SCHEMA.md, "How people
+  // learn from these lessons".
+  const PARTICLES_END=new Set(['wa','ga','mo','o','ni','de','to','kara','made','e']),PARTICLES_FIXED=new Set(['wa','ga','mo']);
+  /** The particle most easily mixed up with this one, offered as the extra tile. */
+  const MIXED_UP={wa:'o',ga:'o',mo:'wa',o:'ni',ni:'de',de:'ni',to:'no',no:'to',kara:'ni'};
+  function romajiWords(text){return String(text||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\-' ]/gu,' ').split(/\s+/).filter(Boolean);}
+  /** Split into phrases that end in a particle ("uchi de", "kazoku to") and what is left at the end (the verb). */
+  function phrases(words){const parts=[];let cur=[];words.forEach((w,i)=>{cur.push(w);if(cur.length>1&&PARTICLES_END.has(w)&&!PARTICLES_END.has(words[i+1])){parts.push(cur.join(' '));cur=[];}});return {parts,end:cur.join(' ')};}
+  /** The same sentence, allowing the free order Japanese has: phrases may swap places as long as each keeps its
+   *  particle, the verb stays last, and wa, ga and mo phrases stay where they are. Only for single sentences, and
+   *  not when "to" means "and" (its two nouns belong together). */
+  function sameSentence(answer,picked,meaning=''){
+    const a=romajiWords(answer),b=romajiWords(picked);if(a.join(' ')===b.join(' '))return true;
+    if(/[.?!]\s*\S/.test(answer)||(a.includes('to')&&/\band\b/i.test(meaning)))return false;
+    const x=phrases(a),y=phrases(b);if(!x.end||x.end!==y.end||x.parts.length!==y.parts.length)return false;
+    return x.parts.every((p,i)=>!PARTICLES_FIXED.has(p.split(' ').pop())||y.parts[i]===p)&&[...x.parts].sort().join('|')===[...y.parts].sort().join('|');
+  }
+  /** Is a built sentence right? `keys` are the keys of the chosen tiles, in order. */
+  function buildOk(q,keys){
+    const at=new Map(q.tiles.map(t=>[t.key,t])),picked=keys.map(k=>at.get(k)).filter(Boolean),plain=x=>x.replace(/[\p{P}\p{Z}\s]/gu,'').toLowerCase();
+    return plain(picked.map(t=>t.ja).join(''))===plain(q.answer.join(''))||sameSentence(q.romaji,picked.map(t=>t.romaji||t.ja).join(' '),q.meaning);
+  }
+  /** Hear the model line and repeat it, before saying it alone. */
+  function hearLine(it,r){return {...question(it,r),label:'Hear it and repeat',mode:'shadow',prompt:'',risa:it.answer,model:it.answer,retrieval:true,support:true};}
+  /** Build the line to say from its romaji words, with one wrong particle among them. Null for lines too short or too long. */
+  function buildLine(it,r){
+    let words=romajiWords(it.answer.romaji);if(words.length<3)words=words.flatMap(w=>w.split('-'));if(words.length<3||words.length>9)return null;
+    const extra=shuffle(words.filter(w=>MIXED_UP[w]&&!words.includes(MIXED_UP[w])),r).slice(0,1).map(w=>MIXED_UP[w]);
+    const {ja,kana,romaji,meaning}=it.answer,{mode,risa,model,options,...q}=question(it,r);
+    return {...q,label:'Build it',type:'tiles',prompt:meaning,ja,kana,romaji,meaning,tiles:shuffle([...words,...extra].map((w,key)=>({ja:w,romaji:'',key})),r),answer:words,retrieval:true,support:true};
+  }
+  const MINOR=new Set(['the','and','for','you','are','that','this','with','not','from','one']);
+  function glosses(meaning){return norm(meaning).split(' ').filter(w=>w.length>2&&!MINOR.has(w));}
+  /** Ask a word from English: pick the Japanese. The wrong options are words from the same or earlier lessons that
+   *  mean something clearly different. Falls back to the usual question when there are not enough. */
+  function askFromEnglish(ix,it,r){
+    const here=ix.location.get(it.id);if(!here?.lesson)return question(it,r,'review');
+    const at=here.unit.lessons.indexOf(here.lesson),own=new Set(glosses(it.meaning)),seen=new Set([norm(it.romaji)]),wrong=[];
+    for(const x of [...shuffle(here.lesson.items,r),...shuffle(here.unit.lessons.slice(0,at).flatMap(l=>l.items),r)]){
+      if(wrong.length===3)break;
+      if(!['word','character'].includes(x.kind)||seen.has(norm(x.romaji))||glosses(x.meaning).some(w=>own.has(w)))continue;
+      seen.add(norm(x.romaji));wrong.push(x);
+    }
+    if(wrong.length<3)return question(it,r,'review');
+    const text=x=>`${x.ja} (${x.romaji})`,{ja,kana,romaji,...q}=question(it,r,'review');
+    return {...q,label:'Say it in Japanese',prompt:`How do you say “${it.meaning}”?`,options:shuffle([it,...wrong].map(text),r),answer:text(it)};
+  }
+  /** Ask for a card again, as steps: a word answered right twice is asked from English, and a line missed last time is built first. */
+  function recall(ix,s,id,r){
+    const it=ix.items.get(id),card=s.items[id]||{};
+    if(['word','character'].includes(it.kind)&&card.right>=2)return [askFromEnglish(ix,it,r)];
+    if(it.kind==='speak'&&it.mode!=='shadow'&&s.mistakes[id]&&!card.run)return [buildLine(it,r),question(it,r,'review')].filter(Boolean);
+    return [question(it,r,'review')].filter(Boolean);
+  }
+  /** Up to three overdue cards from other lessons: two that ask you to make a sentence, then any other. Missed ones
+   *  first, then cards from the same unit. */
+  function warmUp(ix,s,lesson,r){
+    const own=new Set((lesson.items||[]).map(x=>x.id)),kind=id=>ix.items.get(id).kind;
+    const due=dueItems(s,dayKey()).filter(id=>!own.has(id)&&ix.items.has(id)&&!ix.assessmentItems.has(id)&&quizzable(ix.items.get(id))&&!['pairs','sort'].includes(kind(id)));
+    const unit=id=>ix.location.get(id).unit,home=ix.location.get(lesson.items[0].id).unit,rank=id=>(s.mistakes[id]?2:0)+(unit(id)===home?1:0);
+    const missedFirst=ids=>shuffle(ids,r).sort((a,b)=>rank(b)-rank(a)),makes=id=>['speak','sentence'].includes(kind(id));
+    const ids=[...missedFirst(due.filter(makes)).slice(0,2),...missedFirst(due.filter(id=>!makes(id)))].slice(0,3);
+    return ids.flatMap(id=>recall(ix,s,id,r)).map(q=>q.support?q:{...q,label:'Warm-up: overdue card'});
+  }
   function buildLesson(ix,s,lessonId,seed=1,sitting=0){
-    const ids=lessonSittings(ix,lessonId)[sitting]||[], r=rng(seed),steps=[];let typedAdded=false;
-    // Lessons marked warmup open their first sitting with up to three overdue cards from earlier lessons (spaced review).
-    const lesson=ix.lessonById.get(lessonId);
-    if(lesson&&lesson.warmup&&sitting===0){const own=new Set((lesson.items||[]).map(x=>x.id));const due=dueItems(s,dayKey()).filter(id=>!own.has(id)&&ix.items.has(id)&&!ix.assessmentItems.has(id)&&quizzable(ix.items.get(id))&&!['pairs','sort'].includes(ix.items.get(id).kind));for(const id of shuffle(due,r).slice(0,3)){const q=question(ix.items.get(id),r,'review');if(q)steps.push({...q,label:'Warm-up: overdue card'});}}
+    const ids=lessonSittings(ix,lessonId)[sitting]||[], r=rng(seed),steps=[];let typedAdded=false,held=null;
+    // Lessons marked warmup open every part with overdue cards (spaced review).
+    const lesson=ix.lessonById.get(lessonId);if(lesson&&lesson.warmup)steps.push(...warmUp(ix,s,lesson,r));
     for(let i=0;i<ids.length;i++){
       const it=ix.items.get(ids[i]);if(!it)continue;
+      // A line never said right yet: hear it, build it, and say it alone after the next card, so it is recalled and not echoed.
+      if(it.kind==='speak'&&it.mode!=='shadow'&&!(s.items[it.id]?.right>0)){
+        steps.push(...[hearLine(it,r),buildLine(it,r),held].filter(Boolean));held=question(it,r,'transfer');continue;
+      }
       if(i===0&&teachable(it))steps.push({...question(it,r,'guess'),label:s.items[it.id]?'Warm-up':'First guess',guess:true});
       if(teachable(it))steps.push({type:'teach',itemId:it.id,kind:it.kind});
       const q=question(it,r,it.transfer?'transfer':'lesson');if(q)steps.push(q);if(!typedAdded&&['word','character'].includes(it.kind)&&!it.transfer){steps.push({type:'romaji',itemId:it.id,kind:it.kind,label:'Write the sound',prompt:'Type the reading in romaji',ja:it.ja,answer:it.romaji,say:it.say,note:it.note||''});typedAdded=true;}
-      // Immediate retrieval, separated by another card where possible.
-      if(i>=1){const prev=ix.items.get(ids[i-1]);if(prev&&quizzable(prev)&&prev.kind!=='speak')steps.push({...question(prev,r,'review'),retrieval:true});}
+      if(held){steps.push(held);held=null;}
+      // Retrieval of the card before, separated by another card. Words come back from English: the same question again is too easy.
+      if(i>=1){const prev=ix.items.get(ids[i-1]);if(prev&&quizzable(prev)&&prev.kind!=='speak')steps.push({...(['word','character'].includes(prev.kind)?askFromEnglish(ix,prev,r):question(prev,r,'review')),retrieval:true});}
     }
+    if(held)steps.push(held);
     return steps;
   }
   function learn(s,id,today){if(!s.items[id])s.items[id]={box:1,due:addDays(today,1),right:0,wrong:0};}
   function grade(s,id,correct,today){
     if(!id)return;const pre=s.items[id];const due=!!pre&&pre.due<=today;learn(s,id,today);const card=s.items[id];
-    // the mistakes notebook lets a card go after two right answers in a row since its last miss
-    if(correct){card.right++;card.run=(Number(card.run)||0)+1;if(card.run>=2&&s.mistakes[id])delete s.mistakes[id];if(due)card.box=Math.min(6,card.box+1);}
-    else{card.wrong++;card.run=0;card.box=1;s.mistakes[id]=(Number(s.mistakes[id])||0)+1;}
+    // The mistakes notebook lets a card go after right answers on two different days since its last miss:
+    // right again minutes later says little about tomorrow.
+    if(correct){card.right++;if(card.okDay!==today){card.run=(Number(card.run)||0)+1;card.okDay=today;}if(card.run>=2&&s.mistakes[id])delete s.mistakes[id];if(due)card.box=Math.min(6,card.box+1);}
+    else{card.wrong++;card.run=0;delete card.okDay;card.box=1;s.mistakes[id]=(Number(s.mistakes[id])||0)+1;}
     if(!correct||due||!pre)card.due=addDays(today,INTERVALS[card.box-1]);s.answered++;if(correct)s.correct++;
   }
   function dueItems(s,today){return Object.entries(s.items).filter(([,v])=>v&&v.due<=today).sort((a,b)=>a[1].due.localeCompare(b[1].due)).map(([id])=>id);}
@@ -143,7 +215,8 @@ const Engine = (() => {
   function fallback(ix){const first=ix.lessons[0];return first?(first.items||[]).filter(quizzable).map(x=>x.id):[];}
   function pool(ix,s,today,dueOnly=false){const ids=dueOnly?dueItems(s,today).filter(id=>ix.items.has(id)&&!ix.assessmentItems.has(id)&&quizzable(ix.items.get(id))):learned(ix,s);return ids.length?ids:(dueOnly?[]:fallback(ix));}
   function fromIds(ix,ids,seed,mode,limit){const r=rng(seed);return shuffle(ids,r).slice(0,limit).map(id=>question(ix.items.get(id),r,mode)).filter(Boolean);}
-  function buildReview(ix,s,today,seed=1,limit=12){return fromIds(ix,pool(ix,s,today,true),seed,'review',limit);}
+  function recallAll(ix,s,ids,seed,limit){const r=rng(seed);return shuffle(ids,r).slice(0,limit).flatMap(id=>recall(ix,s,id,r));}
+  function buildReview(ix,s,today,seed=1,limit=12){return recallAll(ix,s,pool(ix,s,today,true),seed,limit);}
   function buildDaily(ix,s,today){const ids=pool(ix,s,today,true);const chosen=ids.length?ids:pool(ix,s,today,false);const seed=Number(today.replace(/-/g,''));return fromIds(ix,chosen,seed,'review',5);}
   function buildSpeed(ix,s,today,seed=1){return fromIds(ix,pool(ix,s,today,false).filter(id=>['word','character','kana'].includes(ix.items.get(id).kind)),seed,'review',10);}
   function buildListening(ix,s,seed=1){const r=rng(seed);return shuffle(learned(ix,s).filter(id=>['word','character'].includes(ix.items.get(id).kind)),r).slice(0,8).map(id=>({...question(ix.items.get(id),r,'review'),type:'listen',label:'Listen and understand'}));}
@@ -243,13 +316,15 @@ const Engine = (() => {
   /** The right answer of a question as text, for the log. */
   function answerText(q){if(!q)return '';if(q.type==='scenario')return q.options?.[q.answer]?.text||'';if(q.type==='tiles')return `${q.ja} (${q.romaji})`;if(q.type==='speak')return `${q.model?.ja} (${q.model?.romaji})`;return Array.isArray(q.answer)?q.answer.join(''):String(q.answer??'');}
   /** A practice run made only of the cards you have missed (most missed first). */
-  function buildMistakes(ix,s,seed=1,limit=12){const ids=Object.keys(s.mistakes||{}).filter(id=>ix.items.has(id)&&!ix.assessmentItems.has(id)&&quizzable(ix.items.get(id))).sort((a,b)=>s.mistakes[b]-s.mistakes[a]).slice(0,limit);return fromIds(ix,ids,seed,'review',limit);}
+  /** The mistakes still to practise today: a card answered right today rests until tomorrow. Most missed first. */
+  function openMistakes(ix,s,today=dayKey()){return Object.keys(s.mistakes||{}).filter(id=>ix.items.has(id)&&!ix.assessmentItems.has(id)&&quizzable(ix.items.get(id))&&s.items[id]?.okDay!==today).sort((a,b)=>s.mistakes[b]-s.mistakes[a]);}
+  function buildMistakes(ix,s,seed=1,limit=12){return recallAll(ix,s,openMistakes(ix,s).slice(0,limit),seed,limit);}
   /** A plain-text report of weakSpots(), to read, keep or send to a tutor. */
   function weakReport(ix,s,opts){const w=weakSpots(ix,s,opts),lines=['Komorebi · what I get wrong',''];
     if(w.skills.length){lines.push('Accuracy by skill (weakest first):');for(const x of w.skills)lines.push(`- ${x.skill}: ${x.accuracy}% (${x.right} of ${x.total})`);lines.push('');}
     if(w.confusions.length){lines.push('What I mix up:');for(const c of w.confusions.slice(0,10))lines.push(`- ${c.kind}: I said "${c.picked}" instead of "${c.answer}" (${c.count}×)`);lines.push('');}
     if(w.missed.length){lines.push('Cards I miss most:');for(const m of w.missed.slice(0,15))lines.push(`- ${m.label}${m.meaning?` = ${m.meaning}`:''}: wrong ${m.wrong}×, right ${m.right}×`);}
     return lines.join('\n');}
-  return {KINDS,INTERVALS,GOALS,RANKS,BADGES,dayKey,parseDay,addDays,daysBetween,weekKey,missedWeekdays,freshState,repairState,touchStreak,liveStreak,addXp,rankOf,indexCourse,norm,romajiKey,acceptsRomaji,rng,shuffle,uniqueOptions,question,teachable,quizzable,lessonSittings,buildLesson,learn,grade,dueItems,learned,vocabulary,pool,buildReview,buildDaily,buildSpeed,buildListening,buildAssessment,buildMatch,buildSort,recommended,progress,awardBadges,recordLesson,recordPractice,recordAssessment,LOG_MAX,logAnswer,confusion,skillOf,weakSpots,buildMistakes,weakReport,answerText,SESSION_MAX,logSession,studyMinutes,logClass,removeClass,studySummary};
+  return {KINDS,INTERVALS,GOALS,RANKS,BADGES,dayKey,parseDay,addDays,daysBetween,weekKey,missedWeekdays,freshState,repairState,touchStreak,liveStreak,addXp,rankOf,indexCourse,norm,romajiKey,acceptsRomaji,rng,shuffle,uniqueOptions,question,teachable,quizzable,lessonSittings,buildLesson,learn,grade,dueItems,learned,vocabulary,pool,buildReview,buildDaily,buildSpeed,buildListening,buildAssessment,buildMatch,buildSort,recommended,progress,awardBadges,recordLesson,recordPractice,recordAssessment,LOG_MAX,logAnswer,confusion,skillOf,weakSpots,openMistakes,buildMistakes,sameSentence,buildOk,askFromEnglish,buildLine,weakReport,answerText,SESSION_MAX,logSession,studyMinutes,logClass,removeClass,studySummary};
 })();
 if(typeof module!=='undefined')module.exports={Engine};

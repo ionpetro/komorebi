@@ -4,6 +4,22 @@ const fs=require('node:fs');
 const P=/[\u3400-\u9fff]/u;
 const str=x=>typeof x==='string'&&!!x.trim();
 const arr=(x,n=0)=>Array.isArray(x)&&x.length>=n;
+const romajiWords=x=>String(x||'').toLowerCase().replace(/[^\p{L}\- ]/gu,' ').split(/[\s-]+/).filter(Boolean);
+/** Every romaji word in a lesson, or in part of one. */
+function romajiIn(x,out=new Set()){if(x&&typeof x==='object')for(const [k,v] of Object.entries(x)){if(k==='romaji')romajiWords(v).forEach(w=>out.add(w));else romajiIn(v,out);}return out;}
+/** Rules for lessons written after a live class, from class 7 on (u13 lesson 39 and up). Why: CONTENT_SCHEMA.md,
+ *  "Lessons after a live class". `known` holds the romaji words of all earlier class lessons. */
+const CLASS_RULES_FROM=39,MAX_LINE_WORDS=6;
+function classLessonProblems(l,known){
+  const out=[],say=it=>it.kind==='speak'&&it.mode==='answer',n=Math.ceil(l.items.length/5);let at=0;
+  for(let i=0;i<n;i++){const size=Math.ceil((l.items.length-at)/(n-i));if(!l.items.slice(at,at+size).some(say))out.push(`part ${i+1} has no line to say`);at+=size;}
+  const taught=romajiIn([l.dialogue,l.items.filter(it=>it.kind!=='speak')],new Set(known));
+  for(const it of l.items.filter(say)){
+    if(String(it.answer?.romaji).split(/\s+/).length>MAX_LINE_WORDS)out.push(`${it.id}: line to say is longer than ${MAX_LINE_WORDS} words`);
+    const fresh=romajiWords(it.answer?.romaji).filter(w=>!taught.has(w));if(fresh.length)out.push(`${it.id}: words not taught before: ${fresh.join(', ')}`);
+  }
+  return out;
+}
 function validateCourse(units,{strict=false}={}){
   const errors=[],warnings=[],ids=new Set(),unitIds=new Set();
   const bad=(w,m)=>errors.push(`${w}: ${m}`), warn=(w,m)=>warnings.push(`${w}: ${m}`);
@@ -72,7 +88,10 @@ function validateCourse(units,{strict=false}={}){
       }
     }
   }
+  const classes=(units||[]).find(u=>u?.id==='u13');
+  if(strict&&classes&&!errors.length){const known=new Set(),number=l=>Number(l.id.slice(4));
+    for(const l of [...classes.lessons].sort((a,b)=>number(a)-number(b))){if(number(l)>=CLASS_RULES_FROM)for(const m of classLessonProblems(l,known))bad(`u13/${l.id}`,m);romajiIn(l,known);}}
   return {errors,warnings};
 }
-module.exports={validateCourse};
+module.exports={validateCourse,classLessonProblems};
 if(require.main===module){const args=process.argv.slice(2),units=args.length?args.map(f=>require(require('node:path').resolve(f))):loadUnits({example:true});const r=validateCourse(units,{strict:true});for(const x of r.errors)console.error('ERROR',x);for(const x of r.warnings)console.warn('WARN',x);console.log(`${units.length} units, ${units.flatMap(u=>u.lessons||[]).length} lessons, ${units.flatMap(u=>(u.lessons||[]).flatMap(l=>l.items||[])).length} items; ${r.errors.length} errors, ${r.warnings.length} warnings`);if(r.errors.length)process.exitCode=1;}

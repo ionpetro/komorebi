@@ -59,28 +59,70 @@ test('the word list separates learned, class and all entries without repeats',()
   for(const scope of ['classes','all']){const v=E.vocabulary(ix,s,scope),list=[...v.words,...v.expressions];assert.ok(v.words.length&&v.expressions.length);assert.equal(new Set(list.map(it=>E.norm(it.ja))).size,list.length);assert.ok(list.every(it=>!ix.assessmentItems.has(it.id)));}
   assert.ok(E.vocabulary(ix,s,'classes').words.every(it=>ix.location.get(it.id).unit.id==='u13'));
 });
-test('speak cards ask first, carry Risa\'s line and a model answer, and are self-graded',()=>{
+test('speak cards carry Risa\'s line and a model answer, and are self-graded',()=>{
   const it=ix.items.get('u13-23-1');assert.equal(it.kind,'speak');
   const q=E.question(it,E.rng(1),'transfer');
   assert.equal(q.type,'speak');assert.equal(q.mode,'answer');assert.equal(q.answer,'got');
   assert.ok(q.risa.ja&&q.risa.romaji&&q.model.ja&&q.model.romaji&&q.prompt);
   const shadow=[...ix.items.values()].find(x=>x.kind==='speak'&&x.mode==='shadow');
   assert.equal(E.question(shadow,E.rng(1)).mode,'shadow');
-  const steps=E.buildLesson(ix,E.freshState(),'u13l23',1,0);
-  assert.ok(!steps.some(s=>s.type==='teach'),'speak lessons never show the answer before asking');
-  assert.ok(!steps.some(s=>s.retrieval&&s.type==='speak'),'no instant repeat of a speak card');
 });
-test('talk lessons open with at most three overdue cards from other lessons, only in the first sitting',()=>{
-  const s=E.freshState(),today=E.dayKey();
-  for(const id of ['u13-1-1','u13-2-1','u13-3-1','u13-4-1','u13-5-1'])s.items[id]={box:1,due:'2026-01-01',right:1,wrong:0};
-  s.items['u13-23-2']={box:1,due:'2026-01-01',right:1,wrong:0};
-  const first=E.buildLesson(ix,s,'u13l23',7,0),warm=first.filter(x=>x.label==='Warm-up: overdue card');
-  assert.equal(warm.length,3);assert.ok(warm.every(x=>!x.itemId.startsWith('u13-23-')));
-  assert.ok(first.indexOf(warm[2])<first.findIndex(x=>x.itemId?.startsWith('u13-23-')));
-  assert.equal(E.buildLesson(ix,s,'u13l23',7,1).filter(x=>x.label==='Warm-up: overdue card').length,0);
-  assert.equal(E.buildLesson(ix,s,'u13l1',7,0).filter(x=>x.label==='Warm-up: overdue card').length,0);
-  for(const id of ['u13l34','u13l35','u13l36','u13l37','u13l38'])assert.equal(E.buildLesson(ix,s,id,7,0).filter(x=>x.label==='Warm-up: overdue card').length,3,id);
-  assert.ok(today);
+test('a new line to say is heard, built, and only then said alone, after another card',()=>{
+  const s=E.freshState(),steps=E.buildLesson(ix,s,'u13l38',1,0),id='u13-38-1';
+  const mine=steps.filter(x=>x.itemId===id);
+  assert.deepEqual(mine.map(x=>[x.type,x.mode||'',!!x.support]),[['speak','shadow',true],['tiles','',true],['speak','answer',false]]);
+  assert.ok(steps.indexOf(mine[2])>steps.indexOf(mine[1])+1,'said from memory, not echoed');
+  assert.ok(mine.slice(0,2).every(x=>x.retrieval),'the help is not graded');
+  s.items[id]={box:1,due:'2099-01-01',right:1,wrong:0};
+  assert.equal(E.buildLesson(ix,s,'u13l38',1,0).filter(x=>x.itemId===id).length,1,'said right before: asked straight away');
+});
+test('every line to say can be built from its own tiles, or is too short or long to build',()=>{
+  for(const it of ix.items.values())if(it.kind==='speak'&&it.mode==='answer'){
+    const q=E.buildLine(it,E.rng(4)),n=it.answer.romaji.split(/\s+/).length;
+    if(!q){assert.ok(n<3||n>9,it.id);continue;}
+    const free=[...q.tiles],keys=q.answer.map(w=>free.splice(free.findIndex(t=>t.ja===w),1)[0].key);
+    assert.ok(E.buildOk(q,keys),it.id);assert.ok(free.length<=1,it.id);assert.ok(!E.buildOk(q,keys.slice(0,-1)),it.id);
+  }
+});
+test('built sentences accept the free order of Japanese, and nothing else',()=>{
+  const same=(a,b,m)=>E.sameSentence(a,b,m);
+  assert.ok(same('Uchi de kazoku to sugoshimasu.','kazoku to uchi de sugoshimasu','I spend time with family at home.'));
+  assert.ok(same('Watashi wa Tōkyō ni kuruma de ikimasu.','watashi wa kuruma de tōkyō ni ikimasu'));
+  assert.ok(!same('Watashi wa Tōkyō ni kuruma de ikimasu.','tōkyō wa watashi ni kuruma de ikimasu'));
+  assert.ok(!same('Ashita, nani o shimasu ka.','ashita o nani shimasu ka'));
+  assert.ok(!same('Ryōshin no uchi de kazoku to sugoshimasu.','ryōshin to uchi de kazoku no sugoshimasu'));
+  assert.ok(!same('Neko to tomodachi ga imasu.','tomodachi to neko ga imasu','There is a cat and a friend.'));
+  assert.ok(!same('Gēmu o shimashita. Sore kara hon o yomimashita.','hon o shimashita sore kara gēmu o yomimashita'));
+  const q=E.question(ix.items.get('u13-18-4'),E.rng(1)),key=w=>q.tiles.find(t=>t.romaji===w).key;
+  assert.ok(E.buildOk(q,['kazoku','to','uchi','de','sugoshimasu'].map(key)));
+});
+test('words are asked from English with clearly different wrong options',()=>{
+  for(const it of ix.items.values())if(it.kind==='word'&&ix.location.get(it.id).lesson){
+    const q=E.askFromEnglish(ix,it,E.rng(2));assert.ok(q.options.includes(q.answer)&&new Set(q.options.map(E.norm)).size===4,it.id);
+    if(q.prompt.startsWith('How do you say'))assert.ok(!q.ja&&!q.romaji&&q.prompt.includes(it.meaning),it.id);
+  }
+  const s=E.freshState();s.mistakes['u13-6-1']=1;s.items['u13-6-1']={box:1,due:'2026-01-01',right:1,wrong:1};
+  assert.match(E.buildMistakes(ix,s)[0].prompt,/What does this mean/);
+  s.items['u13-6-1'].right=2;assert.match(E.buildMistakes(ix,s)[0].prompt,/How do you say/);
+});
+test('class lessons open every part with up to three overdue cards: missed first, then the same unit; exams do not',()=>{
+  const s=E.freshState(),warm=(id,j=0)=>E.buildLesson(ix,s,id,7,j).filter(x=>x.label==='Warm-up: overdue card');
+  assert.equal(warm('u13l34').length,0);
+  for(const id of ['u13-1-1','u13-2-1','u13-3-1','u2-1-5','u2-2-5','u2-3-5'])s.items[id]={box:1,due:'2026-01-01',right:1,wrong:0};
+  s.items['u13-23-2']={box:1,due:'2026-01-01',right:1,wrong:1};s.mistakes['u13-23-2']=1;
+  for(const id of ['u13l1','u13l23','u13l34','u13l38'])for(const j of [0,1]){const w=warm(id,j);assert.equal(w.length,3,id);assert.ok(w.every(x=>!x.itemId.startsWith(`u13-${id.slice(4)}-`)));}
+  assert.ok(warm('u13l34').some(x=>x.itemId==='u13-23-2'),'the missed line comes back');
+  const steps=E.buildLesson(ix,s,'u13l34',7,0).filter(x=>x.itemId==='u13-23-2');
+  assert.deepEqual(steps.map(x=>x.type),['tiles','speak'],'and is built again before it is said');
+  assert.equal(warm('u13l16').length,0);
+});
+test('a mistake clears after right answers on two different days, and rests on the day it was right',()=>{
+  const s=E.freshState(),id='u13-1-1';
+  E.grade(s,id,false,'2026-12-26');assert.deepEqual(E.openMistakes(ix,s,'2026-12-26'),[id]);
+  for(let i=0;i<3;i++)E.grade(s,id,true,'2026-12-26');
+  assert.ok(s.mistakes[id]);assert.deepEqual(E.openMistakes(ix,s,'2026-12-26'),[]);
+  const back=E.repairState(JSON.parse(JSON.stringify(s)));assert.deepEqual(E.openMistakes(ix,back,'2026-12-27'),[id]);
+  E.grade(back,id,true,'2026-12-27');assert.ok(!back.mistakes[id]);
 });
 
 test('answer log: kept on repair, capped, and turned into weak spots', () => {
